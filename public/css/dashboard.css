@@ -1,0 +1,1402 @@
+/* ==========================================================
+   GEETA ENTERPRISES ERP
+   Dashboard CSS
+   Part 1 - Layout
+==========================================================*/
+
+
+/* ===========================
+        MAIN
+=========================== */
+
+.main{
+
+    margin-left:280px;
+
+    min-height:100vh;
+
+    background:#f5f7fb;
+
+    padding:30px;
+
+}
+
+
+/* ===========================
+        SIDEBAR
+=========================== */
+
+.sidebar{
+
+    position:fixed;
+
+    left:0;
+
+    top:0;
+
+    width:280px;
+
+    height:100vh;
+
+    background:#ffffff;
+
+    border-right:1px solid #e5e7eb;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:space-between;
+
+    padding:25px;
+
+    overflow-y:auto;
+
+}
+
+
+/* ===========================
+        LOGO
+=========================== */
+
+.logo{
+
+    text-align:center;
+
+    margin-bottom:40px;
+
+}
+
+.logo h2{
+
+    color:#2563eb;
+
+    font-size:30px;
+
+    font-weight:700;
+
+}
+
+.logo span{
+
+    display:block;
+
+    margin-top:8px;
+
+    color:#64748b;
+
+    font-size:14px;
+
+}
+
+
+/* ===========================
+        MENU
+=========================== */
+
+.sidebar nav{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+}
+
+.sidebar nav a{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    text-decoration:none;
+
+    padding:14px 18px;
+
+    color:#334155;
+
+    border-radius:12px;
+
+    transition:.3s;
+
+    font-weight:500;
+
+    font-size:15px;
+
+}
+
+.sidebar nav a i{
+
+    width:22px;
+
+    font-size:18px;
+
+    text-align:center;
+
+}
+
+.sidebar nav a:hover{
+
+    background:#dbeafe;
+
+    color:#2563eb;
+
+}
+
+.sidebar nav a.active{
+
+    background:#2563eb;
+
+    color:white;
+
+}
+
+
+/* ===========================
+    SIDEBAR FOOTER
+=========================== */
+
+.sidebar-footer{
+
+    margin-top:30px;
+
+}
+
+
+/* ===========================
+        TOPBAR
+=========================== */
+
+.topbar{
+
+    background:white;
+
+    border-radius:18px;
+
+    padding:20px 30px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:30px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+
+}
+
+
+/* ===========================
+        TITLE
+=========================== */
+
+.page-title h1{
+
+    color:#1e293b;
+
+    font-size:32px;
+
+}
+
+.page-title p{
+
+    color:#64748b;
+
+    margin-top:5px;
+
+}
+
+
+/* ===========================
+        SEARCH
+=========================== */
+
+.topbar-search{
+
+    width:420px;
+
+    position:relative;
+
+}
+
+.topbar-search input{
+
+    width:100%;
+
+    padding:13px 18px 13px 45px;
+
+    border-radius:14px;
+
+    border:1px solid #dbe4ef;
+
+    background:#f8fafc;
+
+    font-size:15px;
+
+}
+
+.topbar-search i{
+
+    position:absolute;
+
+    left:18px;
+
+    top:15px;
+
+    color:#94a3b8;
+
+}
+
+
+/* ===========================
+    TOPBAR RIGHT
+=========================== */
+
+.topbar-right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:18px;
+
+}
+
+
+/* ===========================
+        DATE
+=========================== */
+
+.date-box{
+
+    text-align:right;
+
+}
+
+.date-box h4{
+
+    font-size:15px;
+
+    color:#1e293b;
+
+}
+
+.date-box small{
+
+    color:#64748b;
+
+}
+
+
+/* ===========================
+    NOTIFICATION
+=========================== */
+
+.notification-btn{
+
+    position:relative;
+
+    width:48px;
+
+    height:48px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#f8fafc;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.notification-btn:hover{
+
+    background:#2563eb;
+
+    color:white;
+
+}
+
+.notification-btn i{
+
+    font-size:18px;
+
+}
+
+.notification-count{
+
+    position:absolute;
+
+    top:-5px;
+
+    right:-5px;
+
+    width:20px;
+
+    height:20px;
+
+    border-radius:50%;
+
+    background:#ef4444;
+
+    color:white;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:11px;
+
+    font-weight:600;
+
+}
+
+
+/* ===========================
+        PROFILE
+=========================== */
+
+.profile{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    padding:8px 15px;
+
+    border-radius:15px;
+
+    background:#f8fafc;
+
+}
+
+.profile-icon{
+
+    width:48px;
+
+    height:48px;
+
+    border-radius:50%;
+
+    background:#2563eb;
+
+    color:white;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:18px;
+
+}
+
+.profile strong{
+
+    display:block;
+
+    color:#1e293b;
+
+}
+
+.profile small{
+
+    color:#64748b;
+
+}
+
+
+/* ===========================
+    RESPONSIVE
+=========================== */
+
+@media(max-width:1100px){
+
+.topbar{
+
+flex-direction:column;
+
+gap:20px;
+
+align-items:flex-start;
+
+}
+
+.topbar-search{
+
+width:100%;
+
+}
+
+}
+
+
+@media(max-width:900px){
+
+.sidebar{
+
+width:90px;
+
+padding:15px;
+
+}
+
+.logo span{
+
+display:none;
+
+}
+
+.logo h2{
+
+font-size:22px;
+
+}
+
+.sidebar nav a{
+
+justify-content:center;
+
+padding:15px;
+
+}
+
+.sidebar nav a span{
+
+display:none;
+
+}
+
+.main{
+
+margin-left:90px;
+
+}
+
+}
+
+
+@media(max-width:700px){
+
+.main{
+
+margin-left:0;
+
+padding:15px;
+
+}
+
+.sidebar{
+
+transform:translateX(-100%);
+
+}
+
+}
+/* ==========================================================
+   DASHBOARD CSS
+   Part 2 - Cards, Summary, Quick Actions & Chart
+==========================================================*/
+
+
+/* ===========================================
+        SECTION HEADER
+=========================================== */
+
+.section-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:20px;
+
+}
+
+.section-header h2{
+
+    font-size:24px;
+
+    color:#1e293b;
+
+    margin-bottom:5px;
+
+}
+
+.section-header p{
+
+    color:#64748b;
+
+    font-size:14px;
+
+}
+
+
+
+/* ===========================================
+        DASHBOARD CARDS
+=========================================== */
+
+.cards{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+
+    gap:22px;
+
+    margin-bottom:35px;
+
+}
+
+
+.cards .card{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:18px;
+
+    background:white;
+
+    border-radius:18px;
+
+    padding:24px;
+
+    transition:.35s;
+
+    border:1px solid #edf2f7;
+
+    box-shadow:0 8px 20px rgba(15,23,42,.05);
+
+}
+
+
+.cards .card:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:0 20px 35px rgba(37,99,235,.12);
+
+}
+
+
+.card-icon{
+
+    width:70px;
+
+    height:70px;
+
+    border-radius:18px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:28px;
+
+    color:white;
+
+    flex-shrink:0;
+
+}
+
+
+/* Different Colors */
+
+.sales-card .card-icon{
+
+    background:#2563eb;
+
+}
+
+.stock-card .card-icon{
+
+    background:#14b8a6;
+
+}
+
+.worker-card .card-icon{
+
+    background:#22c55e;
+
+}
+
+.alert-card .card-icon{
+
+    background:#f59e0b;
+
+}
+
+.payment-card .card-icon{
+
+    background:#ef4444;
+
+}
+
+.revenue-card .card-icon{
+
+    background:#8b5cf6;
+
+}
+
+
+.cards .card h3{
+
+    font-size:15px;
+
+    color:#64748b;
+
+    margin-bottom:8px;
+
+}
+
+
+.cards .card h2{
+
+    font-size:30px;
+
+    color:#1e293b;
+
+    margin-bottom:5px;
+
+}
+
+
+.cards .card p{
+
+    color:#94a3b8;
+
+    font-size:13px;
+
+}
+
+
+
+/* ===========================================
+        SUMMARY
+=========================================== */
+
+.summary-section{
+
+    margin-top:20px;
+
+    margin-bottom:35px;
+
+}
+
+
+.summary-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+
+    gap:20px;
+
+}
+
+
+.summary-grid .card{
+
+    background:white;
+
+    text-align:center;
+
+    padding:25px;
+
+    border-radius:18px;
+
+    transition:.3s;
+
+    border:1px solid #edf2f7;
+
+}
+
+
+.summary-grid .card:hover{
+
+    transform:translateY(-4px);
+
+}
+
+
+.summary-grid h3{
+
+    color:#64748b;
+
+    font-size:15px;
+
+    margin-bottom:10px;
+
+}
+
+
+.summary-grid h2{
+
+    color:#2563eb;
+
+    font-size:34px;
+
+    margin-bottom:8px;
+
+}
+
+
+.summary-grid p{
+
+    font-size:13px;
+
+}
+
+
+
+/* ===========================================
+        QUICK ACTIONS
+=========================================== */
+
+.quick-actions{
+
+    margin-bottom:35px;
+
+}
+
+
+.action-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+    gap:20px;
+
+}
+
+
+.action-card{
+
+    background:white;
+
+    border-radius:18px;
+
+    padding:28px;
+
+    text-align:center;
+
+    transition:.35s;
+
+    text-decoration:none;
+
+    border:1px solid #edf2f7;
+
+    box-shadow:0 5px 15px rgba(15,23,42,.05);
+
+}
+
+
+.action-card:hover{
+
+    transform:translateY(-6px);
+
+    background:#2563eb;
+
+    color:white;
+
+}
+
+
+.action-card i{
+
+    font-size:34px;
+
+    margin-bottom:18px;
+
+    color:#2563eb;
+
+    transition:.3s;
+
+}
+
+
+.action-card:hover i{
+
+    color:white;
+
+}
+
+
+.action-card h3{
+
+    font-size:18px;
+
+    margin-bottom:8px;
+
+}
+
+
+.action-card p{
+
+    font-size:13px;
+
+    color:#64748b;
+
+}
+
+
+.action-card:hover p{
+
+    color:#e2e8f0;
+
+}
+
+
+
+/* ===========================================
+        SALES OVERVIEW
+=========================================== */
+
+.sales-overview{
+
+    margin-bottom:35px;
+
+}
+
+
+.chart-placeholder{
+
+    height:320px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    border:2px dashed #dbe4ef;
+
+    border-radius:18px;
+
+    background:#f8fafc;
+
+}
+
+
+.chart-placeholder i{
+
+    font-size:65px;
+
+    color:#2563eb;
+
+    margin-bottom:20px;
+
+}
+
+
+.chart-placeholder h3{
+
+    color:#1e293b;
+
+    margin-bottom:10px;
+
+}
+
+
+.chart-placeholder p{
+
+    color:#64748b;
+
+}
+
+
+
+/* ===========================================
+        BUTTON IMPROVEMENT
+=========================================== */
+
+.btn{
+
+    border-radius:12px;
+
+    padding:12px 20px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+
+.btn-primary{
+
+    background:#2563eb;
+
+}
+
+
+.btn-primary:hover{
+
+    background:#1d4ed8;
+
+}
+
+
+.btn-warning{
+
+    background:#f59e0b;
+
+}
+
+
+.btn-warning:hover{
+
+    background:#d97706;
+
+}
+
+
+
+/* ===========================================
+        RESPONSIVE
+=========================================== */
+
+@media(max-width:992px){
+
+.cards{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+.summary-grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+}
+
+
+@media(max-width:768px){
+
+.cards{
+
+grid-template-columns:1fr;
+
+}
+
+.summary-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.action-grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+}
+
+
+@media(max-width:500px){
+
+.action-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.chart-placeholder{
+
+height:220px;
+
+}
+
+.chart-placeholder i{
+
+font-size:45px;
+
+}
+
+}
+/* ==========================================================
+   DASHBOARD CSS
+   Part 3 - Tables, Activity, Footer & Responsive Polish
+==========================================================*/
+
+/* ===========================================
+        DASHBOARD BOTTOM
+=========================================== */
+
+.dashboard-bottom{
+
+    display:grid;
+
+    grid-template-columns:2fr 1fr;
+
+    gap:25px;
+
+    margin-bottom:30px;
+
+}
+
+
+/* ===========================================
+        TABLE
+=========================================== */
+
+.table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    margin-top:15px;
+
+}
+
+.table thead{
+
+    background:#f8fafc;
+
+}
+
+.table th{
+
+    padding:16px;
+
+    text-align:left;
+
+    color:#475569;
+
+    font-size:14px;
+
+    border-bottom:2px solid #e2e8f0;
+
+}
+
+.table td{
+
+    padding:15px;
+
+    border-bottom:1px solid #edf2f7;
+
+    color:#334155;
+
+    font-size:14px;
+
+}
+
+.table tbody tr{
+
+    transition:.3s;
+
+}
+
+.table tbody tr:hover{
+
+    background:#f8fbff;
+
+}
+
+.table tbody tr:last-child td{
+
+    border-bottom:none;
+
+}
+
+
+/* ===========================================
+        STATUS BADGES
+=========================================== */
+
+.badge{
+
+    display:inline-block;
+
+    padding:6px 12px;
+
+    border-radius:50px;
+
+    font-size:12px;
+
+    font-weight:600;
+
+}
+
+.badge-success{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+}
+
+.badge-warning{
+
+    background:#fef3c7;
+
+    color:#b45309;
+
+}
+
+.badge-danger{
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+}
+
+.badge-primary{
+
+    background:#dbeafe;
+
+    color:#2563eb;
+
+}
+
+
+/* ===========================================
+        ACTIVITY
+=========================================== */
+
+.activity-list{
+
+    list-style:none;
+
+    margin-top:15px;
+
+}
+
+.activity-list li{
+
+    background:#f8fafc;
+
+    border-left:5px solid #2563eb;
+
+    padding:15px;
+
+    border-radius:12px;
+
+    margin-bottom:15px;
+
+    transition:.3s;
+
+}
+
+.activity-list li:hover{
+
+    background:#eff6ff;
+
+    transform:translateX(5px);
+
+}
+
+
+/* ===========================================
+        ATTENDANCE
+=========================================== */
+
+.attendance-summary{
+
+    margin-bottom:35px;
+
+}
+
+.attendance-summary .summary-grid{
+
+    margin-top:20px;
+
+}
+
+.attendance-summary .card{
+
+    text-align:center;
+
+}
+
+.attendance-summary h2{
+
+    color:#2563eb;
+
+    font-size:30px;
+
+}
+
+.attendance-summary h3{
+
+    color:#64748b;
+
+}
+
+
+/* ===========================================
+        IMPORTANT CONTACTS
+=========================================== */
+
+.important-contacts{
+
+    margin-bottom:35px;
+
+}
+
+
+/* ===========================================
+        FOOTER
+=========================================== */
+
+.dashboard-footer{
+
+    margin-top:40px;
+
+    padding:20px;
+
+    background:white;
+
+    border-radius:18px;
+
+    text-align:center;
+
+    color:#64748b;
+
+    border:1px solid #edf2f7;
+
+}
+
+
+/* ===========================================
+        CARD HOVER EFFECT
+=========================================== */
+
+.card{
+
+    transition:.35s;
+
+}
+
+.card:hover{
+
+    transform:translateY(-5px);
+
+    box-shadow:0 15px 35px rgba(37,99,235,.10);
+
+}
+
+
+/* ===========================================
+        CUSTOM SCROLLBAR
+=========================================== */
+
+::-webkit-scrollbar{
+
+    width:10px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#cbd5e1;
+
+    border-radius:50px;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:#94a3b8;
+
+}
+
+
+/* ===========================================
+        RESPONSIVE
+=========================================== */
+
+@media(max-width:1200px){
+
+.dashboard-bottom{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+
+@media(max-width:992px){
+
+.table{
+
+display:block;
+
+overflow-x:auto;
+
+white-space:nowrap;
+
+}
+
+}
+
+
+@media(max-width:768px){
+
+.dashboard-footer{
+
+font-size:13px;
+
+padding:15px;
+
+}
+
+.activity-list li{
+
+font-size:14px;
+
+}
+
+}
+
+
+@media(max-width:576px){
+
+.table th,
+
+.table td{
+
+padding:10px;
+
+font-size:13px;
+
+}
+
+.badge{
+
+font-size:11px;
+
+padding:4px 10px;
+
+}
+
+}

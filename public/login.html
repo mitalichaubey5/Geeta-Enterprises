@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="geeta-api-base" content="http://localhost:8080/api">
+    <title>Owner Sign In | Geeta Enterprises</title>
+    <meta name="description" content="Secure owner sign-in for Geeta Enterprises shop management.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-brand-panel" aria-label="Geeta Enterprises overview">
+            <div class="auth-brand">
+                <div class="auth-brand-mark">GE</div>
+                <div>
+                    <h1>Geeta Enterprises</h1>
+                    <p>Glass • Aluminium • Hardware</p>
+                </div>
+            </div>
+
+            <div class="auth-hero">
+                <span class="auth-kicker"><i class="fa-solid fa-shield-halved"></i> Owner workspace</span>
+                <h2>One clear view of your shop.</h2>
+                <p>
+                    Billing, GST invoices, inventory, quotations and worker attendance —
+                    organised in one secure business workspace.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature"><i class="fa-solid fa-check"></i> Cloud-backed records, available when you sign in</div>
+                    <div class="auth-feature"><i class="fa-solid fa-check"></i> Atomic stock updates after every sale</div>
+                    <div class="auth-feature"><i class="fa-solid fa-check"></i> Owner-only access to shop data</div>
+                </div>
+            </div>
+
+            <div class="auth-footnote">Secure Firebase authentication • Geeta Enterprises ERP</div>
+        </section>
+
+        <section class="auth-form-panel">
+            <div class="auth-card">
+                <div class="auth-card-header">
+                    <span class="auth-badge safe"><i class="fa-solid fa-lock"></i> Owner access only</span>
+                    <h2>Welcome back</h2>
+                    <p>Sign in with the owner account registered for this shop.</p>
+                </div>
+
+                <div class="auth-alert" id="auth-message" role="alert" hidden>
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="auth-message-text"></span>
+                </div>
+
+                <form class="auth-form" id="login-form" novalidate>
+                    <div class="auth-field">
+                        <label for="email">Email address</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input type="email" id="email" name="email" autocomplete="username"
+                                   placeholder="owner@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="password">Password</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password" name="password" autocomplete="current-password"
+                                   placeholder="Enter your password" required>
+                            <button type="button" class="auth-password-toggle" id="password-toggle"
+                                    aria-label="Show password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="auth-row">
+                        <span class="auth-meta" style="margin:0;">Protected by Firebase Authentication</span>
+                        <button type="button" class="auth-link-button" id="forgot-password">Forgot password?</button>
+                    </div>
+
+                    <button type="submit" class="auth-submit" id="login-submit">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign in securely
+                    </button>
+                </form>
+
+                <div class="auth-divider">or continue with</div>
+
+                <button type="button" class="auth-google" id="google-login">
+                    <i class="fa-brands fa-google"></i> Continue with Google
+                </button>
+
+                <a class="auth-small-link" href="access-denied.html">Not the owner? View access information</a>
+
+                <p class="auth-meta">
+                    First-time setup requires an owner record in Firestore.<br>
+                    <strong>No public registration is available.</strong>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+</html>

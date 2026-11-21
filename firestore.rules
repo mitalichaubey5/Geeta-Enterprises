@@ -1,0 +1,107 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------
+    // Owner authorisation
+    // An owner document must exist for the signed-in UID.
+    // Owner documents are provisioned only through the Firebase
+    // Console (or another trusted admin path), never by the client.
+    //
+    // All business writes now go through the Spring Boot API,
+    // which uses the Firebase Admin SDK. Browser clients are
+    // intentionally read-only for owner-scoped business data.
+    // ---------------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownerPath() {
+      return /databases/$(database)/documents/owners/$(request.auth.uid);
+    }
+
+    function isOwner() {
+      return signedIn()
+        && exists(ownerPath())
+        && get(ownerPath()).data.get('role', '') == 'owner'
+        && get(ownerPath()).data.get('active', false) == true;
+    }
+
+    function ownsExisting() {
+      return isOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /owners/{ownerId} {
+      allow read: if signedIn() && request.auth.uid == ownerId;
+      allow write: if false;
+    }
+
+    match /settings/{ownerId} {
+      allow read: if isOwner() && ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Inventory
+    // ---------------------------------------------------------
+
+    match /products/{productId} {
+      allow read: if ownsExisting();
+      allow write: if false;
+    }
+
+    match /stockHistory/{historyId} {
+      allow read: if ownsExisting();
+      allow write: if false; // Append-only audit trail managed by the API.
+    }
+
+    // ---------------------------------------------------------
+    // Customers and sales
+    // ---------------------------------------------------------
+
+    match /customers/{customerId} {
+      allow read: if ownsExisting();
+      allow write: if false;
+    }
+
+    match /sales/{saleId} {
+      allow read: if ownsExisting();
+      allow write: if false; // Cancel through the API, never delete.
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if ownsExisting();
+      allow write: if false; // Financial history is API-managed.
+    }
+
+    match /quotations/{quotationId} {
+      allow read: if ownsExisting();
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Workers and attendance
+    // ---------------------------------------------------------
+
+    match /workers/{workerId} {
+      allow read: if ownsExisting();
+      allow write: if false;
+    }
+
+    match /attendance/{attendanceId} {
+      allow read: if ownsExisting();
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Notifications
+    // ---------------------------------------------------------
+
+    match /notifications/{notificationId} {
+      allow read: if ownsExisting();
+      allow write: if false;
+    }
+  }
+}

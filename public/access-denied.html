@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="geeta-api-base" content="http://localhost:8080/api">
+    <title>Owner Setup Required | Geeta Enterprises</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-brand-panel" aria-label="Geeta Enterprises overview">
+            <div class="auth-brand">
+                <div class="auth-brand-mark">GE</div>
+                <div>
+                    <h1>Geeta Enterprises</h1>
+                    <p>Glass • Aluminium • Hardware</p>
+                </div>
+            </div>
+
+            <div class="auth-hero">
+                <span class="auth-kicker"><i class="fa-solid fa-user-shield"></i> Owner provisioning</span>
+                <h2>One account. One trusted owner.</h2>
+                <p>
+                    You are signed in, but this account has not yet been authorised as the shop owner.
+                    Shop data stays locked until the owner record is created in Firestore.
+                </p>
+            </div>
+
+            <div class="auth-footnote">Shop data is never exposed to unauthorised accounts.</div>
+        </section>
+
+        <section class="auth-form-panel">
+            <div class="auth-card">
+                <div class="auth-card-header">
+                    <span class="auth-badge"><i class="fa-solid fa-triangle-exclamation"></i> Authorisation required</span>
+                    <h2>Finish owner setup</h2>
+                    <p>Use the Firebase Console once, then refresh this page.</p>
+                </div>
+
+                <p class="text-muted" style="font-size:11px;margin-bottom:6px;">Signed-in account</p>
+                <strong id="owner-email" style="display:block;font-size:12px;margin-bottom:12px;">—</strong>
+
+                <p class="text-muted" style="font-size:11px;margin-bottom:0;">Your Firebase Authentication UID</p>
+                <code class="uid-box" id="owner-uid">Loading…</code>
+
+                <ol>
+                    <li>Open the Firebase Console for project <code>geeta-enterprises-db551</code>.</li>
+                    <li>Go to <strong>Firestore Database</strong> → collection <code>owners</code>.</li>
+                    <li>Create a document whose <strong>Document ID</strong> is the UID shown above.</li>
+                    <li>Add fields: <code>role</code> = <code>owner</code>, <code>active</code> = <code>true</code>, plus your name and email.</li>
+                    <li>Return here and refresh. Access is granted only to this UID.</li>
+                </ol>
+
+                <div class="auth-actions">
+                    <button type="button" class="auth-google" id="copy-uid">
+                        <i class="fa-regular fa-copy"></i> Copy UID
+                    </button>
+                    <button type="button" class="auth-submit" id="refresh-access">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh access
+                    </button>
+                </div>
+
+                <button type="button" class="auth-link-button" id="access-logout" style="margin:16px auto 0;display:block;">
+                    Sign out and use a different account
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/access-denied.js"></script>
+</body>
+</html>

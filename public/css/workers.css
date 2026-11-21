@@ -1,0 +1,1267 @@
+/* ==========================================================
+   WORKERS PAGE
+   Part 1
+==========================================================*/
+
+
+/* ==========================
+        PAGE
+========================== */
+
+.main{
+
+    padding:30px;
+
+    background:#f8fafc;
+
+    min-height:100vh;
+
+}
+
+
+/* ==========================
+        TOPBAR
+========================== */
+
+.topbar{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:30px;
+
+    flex-wrap:wrap;
+
+    gap:20px;
+
+}
+
+.page-title h1{
+
+    font-size:32px;
+
+    color:#1e293b;
+
+    font-weight:700;
+
+}
+
+.page-title p{
+
+    color:#64748b;
+
+    margin-top:6px;
+
+}
+
+.topbar-right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+}
+
+
+/* ==========================
+        NOTIFICATION
+========================== */
+
+.notification-btn{
+
+    position:relative;
+
+    width:48px;
+
+    height:48px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:white;
+
+    cursor:pointer;
+
+    box-shadow:0 6px 20px rgba(0,0,0,.08);
+
+}
+
+.notification-btn i{
+
+    font-size:18px;
+
+    color:#2563eb;
+
+}
+
+.notification-count{
+
+    position:absolute;
+
+    top:-5px;
+
+    right:-5px;
+
+    width:20px;
+
+    height:20px;
+
+    background:#ef4444;
+
+    color:white;
+
+    border-radius:50%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:11px;
+
+    font-weight:600;
+
+}
+
+
+/* ==========================
+        CARDS
+========================== */
+
+.cards{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:24px;
+
+    margin-bottom:35px;
+
+}
+
+.card{
+
+    background:white;
+
+    border-radius:18px;
+
+    padding:25px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+    box-shadow:0 10px 30px rgba(15,23,42,.06);
+
+    transition:.3s;
+
+}
+
+.card:hover{
+
+    transform:translateY(-5px);
+
+    box-shadow:0 15px 40px rgba(37,99,235,.10);
+
+}
+
+.card-icon{
+
+    width:70px;
+
+    height:70px;
+
+    border-radius:18px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:28px;
+
+    color:white;
+
+}
+
+
+/* Different Card Colors */
+
+.worker-card .card-icon{
+
+    background:#3b82f6;
+
+}
+
+.sales-card .card-icon{
+
+    background:#22c55e;
+
+}
+
+.alert-card .card-icon{
+
+    background:#ef4444;
+
+}
+
+.revenue-card .card-icon{
+
+    background:#f59e0b;
+
+}
+
+.card h3{
+
+    color:#64748b;
+
+    font-size:15px;
+
+    margin-bottom:8px;
+
+    font-weight:500;
+
+}
+
+.card h2{
+
+    color:#0f172a;
+
+    font-size:30px;
+
+    font-weight:700;
+
+}
+
+.card p{
+
+    color:#94a3b8;
+
+    margin-top:6px;
+
+    font-size:14px;
+
+}
+
+
+/* ==========================
+        SECTION HEADER
+========================== */
+
+.section-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:20px;
+
+    flex-wrap:wrap;
+
+    gap:20px;
+
+}
+
+.section-header h2{
+
+    color:#1e293b;
+
+    font-size:26px;
+
+    font-weight:700;
+
+}
+
+.section-header p{
+
+    color:#64748b;
+
+    margin-top:5px;
+
+}
+/* ==========================================================
+   WORKERS PAGE
+   Part 2 - Forms, Search & Buttons
+==========================================================*/
+
+
+/* ==========================
+        WORKER MANAGEMENT
+========================== */
+
+.worker-management{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:30px;
+
+}
+
+
+/* ==========================
+        HEADER ACTIONS
+========================== */
+
+.header-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    flex-wrap:wrap;
+
+}
+
+
+/* ==========================
+        SEARCH BOX
+========================== */
+
+.search-box{
+
+    position:relative;
+
+    width:320px;
+
+}
+
+.search-box input{
+
+    width:100%;
+
+    height:48px;
+
+    padding:0 18px 0 48px;
+
+    border:1px solid #dbe4ee;
+
+    border-radius:14px;
+
+    background:#ffffff;
+
+    font-size:15px;
+
+    transition:.3s;
+
+}
+
+.search-box input:focus{
+
+    outline:none;
+
+    border-color:#3b82f6;
+
+    box-shadow:0 0 0 4px rgba(59,130,246,.15);
+
+}
+
+.search-box i{
+
+    position:absolute;
+
+    left:16px;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:#64748b;
+
+    font-size:16px;
+
+}
+
+
+/* ==========================
+        FORM CARD
+========================== */
+
+.worker-form-card{
+
+    display:block;
+
+}
+
+.worker-form-card h3{
+
+    font-size:22px;
+
+    color:#1e293b;
+
+    margin-bottom:25px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+}
+
+
+/* ==========================
+        FORM GRID
+========================== */
+
+.form-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:22px;
+
+}
+
+
+/* ==========================
+        FORM GROUP
+========================== */
+
+.form-group{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.form-group label{
+
+    margin-bottom:8px;
+
+    color:#334155;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+.form-group input,
+
+.form-group select{
+
+    width:100%;
+
+    height:48px;
+
+    padding:0 15px;
+
+    border:1px solid #dbe4ee;
+
+    border-radius:12px;
+
+    background:#fff;
+
+    font-size:15px;
+
+    transition:.3s;
+
+}
+
+.form-group input:focus,
+
+.form-group select:focus{
+
+    outline:none;
+
+    border-color:#3b82f6;
+
+    box-shadow:0 0 0 4px rgba(59,130,246,.15);
+
+}
+
+
+/* ==========================
+        FORM ACTIONS
+========================== */
+
+.form-actions{
+
+    margin-top:30px;
+
+    display:flex;
+
+    gap:15px;
+
+    flex-wrap:wrap;
+
+}
+
+
+/* ==========================
+        BUTTONS
+========================== */
+
+.btn{
+
+    height:46px;
+
+    padding:0 24px;
+
+    border:none;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:10px;
+
+    transition:.3s;
+
+}
+
+.btn:hover{
+
+    transform:translateY(-2px);
+
+}
+
+.btn-primary{
+
+    background:#2563eb;
+
+    color:#fff;
+
+}
+
+.btn-primary:hover{
+
+    background:#1d4ed8;
+
+}
+
+.btn-success{
+
+    background:#22c55e;
+
+    color:#fff;
+
+}
+
+.btn-success:hover{
+
+    background:#16a34a;
+
+}
+
+.btn-secondary{
+
+    background:#e2e8f0;
+
+    color:#334155;
+
+}
+
+.btn-secondary:hover{
+
+    background:#cbd5e1;
+
+}
+
+.btn-danger{
+
+    background:#ef4444;
+
+    color:#fff;
+
+}
+
+.btn-danger:hover{
+
+    background:#dc2626;
+
+}
+/* ==========================================================
+   WORKERS PAGE
+   Part 3 - Tables & Attendance
+==========================================================*/
+
+
+/* ==========================
+        TABLE CONTAINER
+========================== */
+
+.table-responsive{
+
+    width:100%;
+
+    overflow-x:auto;
+
+    border-radius:16px;
+
+    border:1px solid #e2e8f0;
+
+    background:#fff;
+
+}
+
+
+/* ==========================
+        TABLE
+========================== */
+
+.table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    min-width:900px;
+
+}
+
+.table thead{
+
+    background:#eff6ff;
+
+    position:sticky;
+
+    top:0;
+
+    z-index:1;
+
+}
+
+.table th{
+
+    padding:16px;
+
+    text-align:left;
+
+    color:#1e293b;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    border-bottom:2px solid #dbeafe;
+
+    white-space:nowrap;
+
+}
+
+.table td{
+
+    padding:15px;
+
+    color:#475569;
+
+    border-bottom:1px solid #edf2f7;
+
+    font-size:14px;
+
+}
+
+.table tbody tr{
+
+    transition:.25s;
+
+}
+
+.table tbody tr:hover{
+
+    background:#f8fbff;
+
+}
+
+.table tbody tr:last-child td{
+
+    border-bottom:none;
+
+}
+
+.text-center{
+
+    text-align:center;
+
+    color:#64748b;
+
+    padding:30px;
+
+}
+
+
+/* ==========================
+        ACTION BUTTONS
+========================== */
+
+.action-buttons{
+
+    display:flex;
+
+    gap:10px;
+
+}
+
+.action-btn{
+
+    width:38px;
+
+    height:38px;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    color:#fff;
+
+    transition:.25s;
+
+}
+
+.action-btn:hover{
+
+    transform:scale(1.08);
+
+}
+
+.edit-btn{
+
+    background:#2563eb;
+
+}
+
+.delete-btn{
+
+    background:#ef4444;
+
+}
+
+
+/* ==========================
+        ATTENDANCE TABLE
+========================== */
+
+.attendance-section{
+
+    margin-top:35px;
+
+}
+
+.attendance-table{
+
+    min-width:1800px;
+
+}
+
+
+/* Sticky Worker Name */
+
+.attendance-table th:first-child,
+
+.attendance-table td:first-child{
+
+    position:sticky;
+
+    left:0;
+
+    background:#fff;
+
+    z-index:2;
+
+    min-width:180px;
+
+    font-weight:600;
+
+}
+
+.attendance-table thead th:first-child{
+
+    background:#eff6ff;
+
+}
+
+
+/* Attendance Cells */
+
+.attendance-table td{
+
+    text-align:center;
+
+    min-width:48px;
+
+}
+
+
+/* Attendance Buttons */
+
+.attendance-btn{
+
+    width:34px;
+
+    height:34px;
+
+    border:none;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    transition:.25s;
+
+}
+
+.attendance-btn:hover{
+
+    transform:scale(1.08);
+
+}
+
+
+/* ==========================
+        ATTENDANCE COLORS
+========================== */
+
+.present{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+}
+
+.absent{
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+}
+
+.halfday{
+
+    background:#fef3c7;
+
+    color:#b45309;
+
+}
+
+.leave{
+
+    background:#dbeafe;
+
+    color:#2563eb;
+
+}
+
+
+/* ==========================
+        SALARY SECTION
+========================== */
+
+.salary-section{
+
+    margin-top:35px;
+
+}
+
+.salary-section .table{
+
+    min-width:1000px;
+
+}
+
+
+/* ==========================
+        SALARY HIGHLIGHT
+========================== */
+
+.salary-amount{
+
+    font-weight:700;
+
+    color:#16a34a;
+
+}
+
+.salary-deduction{
+
+    font-weight:700;
+
+    color:#dc2626;
+
+}
+
+
+/* ==========================
+        BADGES
+========================== */
+
+.badge{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:6px 12px;
+
+    border-radius:50px;
+
+    font-size:12px;
+
+    font-weight:600;
+
+}
+
+.badge-active{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+}
+
+.badge-inactive{
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+}
+/* ==========================================================
+   WORKERS PAGE
+   Part 4 - Responsive & Final Polish
+==========================================================*/
+
+
+/* ==========================
+        FOOTER
+========================== */
+
+.dashboard-footer{
+
+    margin-top:40px;
+
+    padding:20px;
+
+    text-align:center;
+
+    color:#64748b;
+
+    background:#ffffff;
+
+    border-radius:18px;
+
+    border:1px solid #e2e8f0;
+
+    box-shadow:0 8px 20px rgba(15,23,42,.05);
+
+}
+
+
+/* ==========================
+        CARD ANIMATION
+========================== */
+
+.card{
+
+    animation:fadeIn .5s ease;
+
+}
+
+@keyframes fadeIn{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(20px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+
+/* ==========================
+        INPUT PLACEHOLDER
+========================== */
+
+input::placeholder{
+
+    color:#94a3b8;
+
+}
+
+select{
+
+    cursor:pointer;
+
+}
+
+
+/* ==========================
+        CUSTOM SCROLLBAR
+========================== */
+
+.table-responsive::-webkit-scrollbar{
+
+    height:10px;
+
+}
+
+.table-responsive::-webkit-scrollbar-track{
+
+    background:#f1f5f9;
+
+    border-radius:20px;
+
+}
+
+.table-responsive::-webkit-scrollbar-thumb{
+
+    background:#94a3b8;
+
+    border-radius:20px;
+
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover{
+
+    background:#64748b;
+
+}
+
+
+/* Page Scrollbar */
+
+::-webkit-scrollbar{
+
+    width:10px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#94a3b8;
+
+    border-radius:20px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:#f8fafc;
+
+}
+
+
+/* ==========================
+        HOVER EFFECTS
+========================== */
+
+.search-box input:hover,
+
+.form-group input:hover,
+
+.form-group select:hover{
+
+    border-color:#93c5fd;
+
+}
+
+.table tbody tr{
+
+    transition:.25s ease;
+
+}
+
+.table tbody tr:hover{
+
+    background:#eff6ff;
+
+}
+
+
+/* ==========================
+        RESPONSIVE
+========================== */
+
+@media (max-width:1200px){
+
+.cards{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+.form-grid{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+
+@media (max-width:992px){
+
+.topbar{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+}
+
+.header-actions{
+
+width:100%;
+
+flex-direction:column;
+
+align-items:stretch;
+
+}
+
+.search-box{
+
+width:100%;
+
+}
+
+.btn{
+
+width:100%;
+
+}
+
+}
+
+
+@media (max-width:768px){
+
+.cards{
+
+grid-template-columns:1fr;
+
+}
+
+.page-title h1{
+
+font-size:26px;
+
+}
+
+.section-header{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+}
+
+.card{
+
+padding:20px;
+
+}
+
+.card-icon{
+
+width:60px;
+
+height:60px;
+
+font-size:24px;
+
+}
+
+.table th,
+
+.table td{
+
+padding:12px;
+
+font-size:13px;
+
+}
+
+}
+
+
+@media (max-width:576px){
+
+.main{
+
+padding:15px;
+
+}
+
+.page-title h1{
+
+font-size:22px;
+
+}
+
+.page-title p{
+
+font-size:14px;
+
+}
+
+.card h2{
+
+font-size:24px;
+
+}
+
+.card h3{
+
+font-size:14px;
+
+}
+
+.dashboard-footer{
+
+font-size:13px;
+
+padding:15px;
+
+}
+
+}

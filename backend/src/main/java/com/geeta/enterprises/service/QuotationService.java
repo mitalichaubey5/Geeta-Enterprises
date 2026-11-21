@@ -30,7 +30,8 @@ import java.util.Set;
 public class QuotationService {
 
     private static final Set<String> EDITABLE_STATUSES = Set.of("draft", "sent", "accepted", "rejected");
-    private static final Set<String> ALL_STATUSES = Set.of("draft", "sent", "accepted", "rejected", "cancelled");
+    private static final Set<String> ALL_STATUSES = Set.of("draft", "sent", "accepted", "rejected", "cancelled", "converted");
+    private static final Set<String> STATUSES_ALLOWED_VIA_PATCH = Set.of("draft", "sent", "accepted", "rejected", "cancelled");
 
     private final QuotationRepository quotations;
     private final SettingsRepository settingsRepository;
@@ -167,8 +168,15 @@ public class QuotationService {
             if (!owner.uid().equals(Maps.string(current, "ownerId"))) {
                 throw new NotFoundException("Quotation not found.");
             }
-            if ("converted".equals(Maps.string(current, "status"))) {
+            String currentStatus = Maps.string(current, "status", "draft");
+            if ("cancelled".equals(currentStatus)) {
+                throw new BadRequestException("A cancelled quotation cannot change status.");
+            }
+            if ("converted".equals(currentStatus)) {
                 throw new BadRequestException("A converted quotation cannot change status.");
+            }
+            if (!STATUSES_ALLOWED_VIA_PATCH.contains(status)) {
+                throw new BadRequestException("Use the convert action to mark a quotation as converted.");
             }
 
             Timestamp now = Timestamp.now();

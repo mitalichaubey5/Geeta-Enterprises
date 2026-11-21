@@ -1,6 +1,7 @@
 package com.geeta.enterprises.service;
 
 import com.geeta.enterprises.config.FirebaseAdmin;
+import com.geeta.enterprises.exception.BadRequestException;
 import com.geeta.enterprises.exception.ServiceUnavailableException;
 import com.geeta.enterprises.model.AuthenticatedOwner;
 import com.geeta.enterprises.repository.NotificationRepository;
@@ -8,7 +9,10 @@ import com.geeta.enterprises.repository.ProductRepository;
 import com.geeta.enterprises.util.CollectionNames;
 import com.geeta.enterprises.util.Maps;
 import com.google.cloud.Timestamp;
+import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.WriteBatch;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
@@ -18,6 +22,8 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 public class NotificationService {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
     private final FirebaseAdmin firebase;
     private final NotificationRepository notificationRepository;
@@ -89,6 +95,14 @@ public class NotificationService {
             boolean low = active && isLowStock(product);
             String notificationId = existing == null ? key : Maps.string(existing, "id");
 
+            if (existing == null) {
+                DocumentSnapshot target = notificationRepository.getById(notificationId);
+                if (!canWriteLowStockNotification(target, owner.uid())) {
+                    log.warn("Skipping low-stock notification {} because it belongs to another owner.", notificationId);
+                    continue;
+                }
+            }
+
             if (low && (existing == null || Boolean.TRUE.equals(existing.get("read")))) {
                 batch.set(firebase.firestore().collection(CollectionNames.NOTIFICATIONS).document(notificationId), lowStockPayload(owner, product));
                 created++;
@@ -112,11 +126,26 @@ public class NotificationService {
         return "lowstock_" + productId;
     }
 
+    /**
+     * A missing notification document is safe to create. An existing document is
+     * only safe to update when it belongs to the authenticated owner.
+     */
+    public static boolean canWriteLowStockNotification(DocumentSnapshot snapshot, String ownerId) {
+        if (snapshot == null || !snapshot.exists()) {
+            return true;
+        }
+        Map<String, Object> data = Maps.document(snapshot);
+        return data != null && ownerId.equals(Maps.string(data, "ownerId"));
+    }
+
     public static boolean isLowStock(Map<String, Object> product) {
         return Maps.number(product, "quantity") <= Maps.number(product, "minimumStock");
     }
 
     public static Map<String, Object> lowStockPayload(AuthenticatedOwner owner, Map<String, Object> product) {
+        if (!owner.uid().equals(Maps.string(product, "ownerId"))) {
+            throw new BadRequestException("Product does not belong to this owner.");
+        }
         double quantity = Maps.number(product, "quantity");
         double minimum = Maps.number(product, "minimumStock");
         String productId = Maps.string(product, "id");

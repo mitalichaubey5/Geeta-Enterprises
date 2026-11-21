@@ -5,6 +5,7 @@ import com.geeta.enterprises.model.AuthenticatedOwner;
 import com.geeta.enterprises.util.CollectionNames;
 import com.geeta.enterprises.util.Maps;
 import com.google.cloud.Timestamp;
+import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.SetOptions;
 import org.springframework.stereotype.Repository;
 
@@ -31,6 +32,10 @@ public class NotificationRepository extends FirestoreRepository {
 
     public Map<String, Object> require(AuthenticatedOwner owner, String notificationId) {
         return requireOwned(CollectionNames.NOTIFICATIONS, notificationId, owner.uid(), "Notification not found.");
+    }
+
+    public DocumentSnapshot getById(String notificationId) {
+        return get(CollectionNames.NOTIFICATIONS, notificationId);
     }
 
     public void set(String notificationId, Map<String, Object> payload, boolean merge) {

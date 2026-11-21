@@ -140,15 +140,17 @@ public class SaleService {
                 return Map.of("saleId", saleId, "status", "cancelled", "alreadyCancelled", true);
             }
 
+            boolean previouslyRestored = Boolean.TRUE.equals(sale.get("stockRestored"));
             List<Map<String, Object>> items = Maps.mapList(sale.get("items"));
             Map<String, Double> restoreQuantities = new LinkedHashMap<>();
             Map<String, String> productNames = new LinkedHashMap<>();
             for (Map<String, Object> item : items) {
                 String productId = Maps.string(item, "productId");
-                if (productId.isBlank()) {
+                double quantity = Numbers.round2(Maps.number(item, "quantity"));
+                if (productId.isBlank() || quantity <= 0) {
                     continue;
                 }
-                restoreQuantities.merge(productId, Numbers.round2(Maps.number(item, "quantity")), Double::sum);
+                restoreQuantities.merge(productId, quantity, Double::sum);
                 productNames.putIfAbsent(productId, Maps.string(item, "productName"));
             }
 
@@ -169,13 +171,42 @@ public class SaleService {
                 notificationSnapshots.add(Transactions.get(transaction, ref));
             }
 
-            transaction.update(saleRef, Map.of(
-                    "status", "cancelled",
-                    "cancelledAt", Timestamp.now(),
-                    "cancellationReason", cancellationReason,
-                    "stockRestored", true,
-                    "updatedAt", Timestamp.now()
-            ));
+            // Validate every product before writing anything. A foreign product
+            // aborts the whole transaction so no cross-owner stock is touched.
+            List<RestorePlan> restorePlans = new ArrayList<>();
+            boolean missingProduct = false;
+            for (int index = 0; index < productIds.size(); index++) {
+                DocumentSnapshot productSnapshot = productSnapshots.get(index);
+                if (!productSnapshot.exists()) {
+                    missingProduct = true;
+                    continue;
+                }
+                Map<String, Object> product = Maps.document(productSnapshot);
+                if (!owner.uid().equals(Maps.string(product, "ownerId"))) {
+                    throw new NotFoundException("Product not found.");
+                }
+                String productId = productIds.get(index);
+                double previous = Numbers.round2(Maps.number(product, "quantity"));
+                double restored = Numbers.round2(restoreQuantities.getOrDefault(productId, 0.0));
+                restorePlans.add(new RestorePlan(
+                        productRefs.get(index),
+                        product,
+                        previous,
+                        Numbers.round2(previous + restored),
+                        notificationRefs.get(index),
+                        notificationSnapshots.get(index),
+                        productNames.getOrDefault(productId, "")
+                ));
+            }
+
+            Map<String, Object> salePatch = new LinkedHashMap<>();
+            salePatch.put("status", "cancelled");
+            salePatch.put("cancelledAt", Timestamp.now());
+            salePatch.put("cancellationReason", cancellationReason);
+            salePatch.put("stockRestored", previouslyRestored || !missingProduct);
+            salePatch.put("updatedAt", Timestamp.now());
+            transaction.update(saleRef, salePatch);
+
             if (invoiceSnapshot.exists() && owner.uid().equals(Maps.string(Maps.document(invoiceSnapshot), "ownerId"))) {
                 transaction.update(invoiceRef, Map.of(
                         "status", "cancelled",
@@ -185,47 +216,54 @@ public class SaleService {
                 ));
             }
 
-            for (int index = 0; index < productIds.size(); index++) {
-                String productId = productIds.get(index);
-                DocumentSnapshot productSnapshot = productSnapshots.get(index);
-                if (!productSnapshot.exists()) {
-                    continue;
-                }
-                Map<String, Object> product = Maps.document(productSnapshot);
-                double previous = Numbers.round2(Maps.number(product, "quantity"));
-                double restored = Numbers.round2(restoreQuantities.getOrDefault(productId, 0.0));
-                double next = Numbers.round2(previous + restored);
-                boolean low = next <= Maps.number(product, "minimumStock");
-                transaction.update(productRefs.get(index), Map.of(
-                        "quantity", next,
-                        "isLowStock", low,
-                        "updatedAt", Timestamp.now()
-                ));
-
-                Map<String, Object> history = new LinkedHashMap<>();
-                history.put("ownerId", owner.uid());
-                history.put("productId", productId);
-                history.put("productName", productNames.getOrDefault(productId, ""));
-                history.put("type", "cancellation");
-                history.put("quantityChange", restored);
-                history.put("previousQuantity", previous);
-                history.put("newQuantity", next);
-                history.put("reason", "Sale " + Maps.string(sale, "invoiceNumber") + " cancelled: " + cancellationReason);
-                history.put("referenceId", saleId);
-                history.put("referenceType", "sale");
-                history.put("createdAt", Timestamp.now());
-                transaction.set(sales.newDocRef(CollectionNames.STOCK_HISTORY), history);
-
-                if (notificationSnapshots.get(index).exists() && next > Maps.number(product, "minimumStock")) {
-                    transaction.update(notificationRefs.get(index), Map.of(
-                            "read", true,
-                            "readAt", Timestamp.now(),
-                            "resolvedAt", Timestamp.now()
+            if (!previouslyRestored) {
+                for (RestorePlan plan : restorePlans) {
+                    Map<String, Object> product = plan.product();
+                    double minimum = Maps.number(product, "minimumStock");
+                    boolean low = plan.newQuantity() <= minimum;
+                    transaction.update(plan.ref(), Map.of(
+                            "quantity", plan.newQuantity(),
+                            "isLowStock", low,
+                            "updatedAt", Timestamp.now()
                     ));
+
+                    Map<String, Object> history = new LinkedHashMap<>();
+                    history.put("ownerId", owner.uid());
+                    history.put("productId", Maps.string(product, "id"));
+                    history.put("productName", plan.productName());
+                    history.put("type", "cancellation");
+                    history.put("quantityChange", Numbers.round2(plan.newQuantity() - plan.previousQuantity()));
+                    history.put("previousQuantity", plan.previousQuantity());
+                    history.put("newQuantity", plan.newQuantity());
+                    history.put("reason", "Sale " + Maps.string(sale, "invoiceNumber") + " cancelled: " + cancellationReason);
+                    history.put("referenceId", saleId);
+                    history.put("referenceType", "sale");
+                    history.put("createdAt", Timestamp.now());
+                    transaction.set(sales.newDocRef(CollectionNames.STOCK_HISTORY), history);
+
+                    boolean active = !Boolean.FALSE.equals(product.get("active"));
+                    DocumentSnapshot notificationSnapshot = plan.notificationSnapshot();
+                    if (active
+                            && notificationSnapshot != null
+                            && notificationSnapshot.exists()
+                            && NotificationService.canWriteLowStockNotification(notificationSnapshot, owner.uid())
+                            && plan.newQuantity() > minimum) {
+                        transaction.update(plan.notificationRef(), Map.of(
+                                "read", true,
+                                "readAt", Timestamp.now(),
+                                "resolvedAt", Timestamp.now()
+                        ));
+                    }
                 }
             }
 
-            return Map.of("saleId", saleId, "status", "cancelled", "alreadyCancelled", false);
+            Map<String, Object> response = new LinkedHashMap<>();
+            response.put("saleId", saleId);
+            response.put("status", "cancelled");
+            response.put("alreadyCancelled", false);
+            response.put("alreadyRestored", previouslyRestored);
+            response.put("stockRestored", salePatch.get("stockRestored"));
+            return response;
         });
 
         return result;
@@ -458,7 +496,12 @@ public class SaleService {
             for (int index = 0; index < notificationTargets.size(); index++) {
                 NotificationTarget target = notificationTargets.get(index);
                 DocumentSnapshot existingNotification = notificationSnapshots.get(index);
-                if (!existingNotification.exists() || Boolean.TRUE.equals(existingNotification.getData() == null ? null : existingNotification.getData().get("read"))) {
+                if (!NotificationService.canWriteLowStockNotification(existingNotification, owner.uid())) {
+                    continue;
+                }
+                boolean needsRefresh = !existingNotification.exists()
+                        || Boolean.TRUE.equals(existingNotification.getData() == null ? null : existingNotification.getData().get("read"));
+                if (needsRefresh) {
                     transaction.set(target.ref(), NotificationService.lowStockPayload(owner, target.product()));
                 }
             }
@@ -613,5 +656,16 @@ public class SaleService {
     }
 
     private record NotificationTarget(DocumentReference ref, Map<String, Object> product) {
+    }
+
+    private record RestorePlan(
+            DocumentReference ref,
+            Map<String, Object> product,
+            double previousQuantity,
+            double newQuantity,
+            DocumentReference notificationRef,
+            DocumentSnapshot notificationSnapshot,
+            String productName
+    ) {
     }
 }

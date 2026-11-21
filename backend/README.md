@@ -22,7 +22,9 @@ The API reads these environment variables:
 | `APP_CORS_ALLOWED_ORIGINS` | local origins | Comma-separated frontend origins |
 | `APP_TIMEZONE` | `Asia/Kolkata` | Shop date and report timezone |
 
-Credentials are loaded from `GOOGLE_APPLICATION_CREDENTIALS` first, then Google Application Default Credentials. Never commit a service-account file. The `.gitignore` ignores common credential filenames and the `backend/credentials/` directory.
+A non-secret template is available at `backend/.env.example`. Credentials are loaded from `GOOGLE_APPLICATION_CREDENTIALS` first, then Google Application Default Credentials. Never commit a service-account file. The `.gitignore` ignores common credential filenames and the `backend/credentials/` directory.
+
+Cloud Run is the proposed production host. See `DEPLOYMENT.md` for the Hosting rewrite and environment strategy; no backend has been deployed.
 
 If Firebase cannot initialize, `/api/health` still returns `200` with `firebaseConfigured: false`. Protected routes return `503` until credentials are fixed.
 

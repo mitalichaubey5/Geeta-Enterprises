@@ -6,10 +6,8 @@
 // ============================================================
 
 import { auth } from "./firebase.js";
-import { waitForAuthState, signOutSession } from "./auth.js";
-
-const metaBase = document.querySelector('meta[name="geeta-api-base"]')?.getAttribute("content");
-export const API_BASE = (window.GEETA_API_BASE || metaBase || "http://localhost:8080/api").replace(/\/+$/, "");
+import { API_BASE } from "./config.js";
+import { waitForAuthState, signOutFirebase } from "./auth-core.js";
 
 export class ApiError extends Error {
     constructor(message, { status = 0, fieldErrors = null, path = "" } = {}) {
@@ -38,7 +36,7 @@ function currentPage() {
 async function redirectToLogin() {
     if (window.location.pathname.endsWith("login.html")) return;
     try {
-        await signOutSession();
+        await signOutFirebase();
     } catch {
         // Continue to the login page even if Firebase sign-out fails.
     }

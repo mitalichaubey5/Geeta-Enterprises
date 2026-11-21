@@ -82,25 +82,69 @@ export async function loadOwnerProfile(user) {
     return { ...owner, id: owner.uid || owner.id };
 }
 
+function renderOwnerVerificationError(error) {
+    const message = error instanceof Error ? error.message : String(error || "Unknown error");
+    const host = document.body || document.documentElement;
+
+    host.innerHTML = `
+        <div class="startup-error" role="alert" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef3f4;font-family:Segoe UI,Arial,sans-serif;color:#102a33;">
+            <div style="width:min(520px,100%);padding:28px;border-radius:16px;background:#fff;box-shadow:0 18px 50px rgba(16,42,51,.14);border-top:4px solid #c2413a;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                    <span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fdecea;color:#8f2d28;font-weight:800;font-size:20px;">!</span>
+                    <h1 style="margin:0;font-size:20px;">We could not verify your access</h1>
+                </div>
+                <p style="margin:0 0 10px;color:#5e7680;line-height:1.6;">
+                    The app could not contact the owner service. No business data was changed.
+                    Check your connection and that the backend is running, then try again.
+                </p>
+                <p id="startup-error-message" style="margin:0 0 18px;padding:10px 12px;border-radius:8px;background:#fff4df;color:#8a5a08;font-size:13px;word-break:break-word;"></p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                    <button type="button" id="startup-retry" class="btn btn-primary">Try again</button>
+                    <button type="button" id="startup-logout" class="btn btn-ghost">Back to login</button>
+                </div>
+            </div>
+        </div>`;
+
+    const detail = host.querySelector("#startup-error-message");
+    if (detail) detail.textContent = message;
+
+    host.querySelector("#startup-retry")?.addEventListener("click", () => window.location.reload());
+    host.querySelector("#startup-logout")?.addEventListener("click", () => {
+        logout().catch(() => window.location.replace("login.html"));
+    });
+}
+
 export async function requireOwner() {
-    const user = await waitForAuthState();
+    try {
+        const user = await waitForAuthState();
 
-    if (!user) {
-        const next = encodeURIComponent(
-            `${window.location.pathname.split("/").pop() || "dashboard.html"}${window.location.search}`
-        );
-        window.location.replace(`login.html?next=${next}`);
+        if (!user) {
+            const next = encodeURIComponent(
+                `${window.location.pathname.split("/").pop() || "dashboard.html"}${window.location.search}`
+            );
+            window.location.replace(`login.html?next=${next}`);
+            return null;
+        }
+
+        const owner = await loadOwnerProfile(user);
+        if (!owner) {
+            window.location.replace("access-denied.html");
+            return null;
+        }
+
+        session = { user, owner };
+        return session;
+    } catch (error) {
+        console.error("Owner verification failed:", error);
+        try {
+            renderOwnerVerificationError(error);
+        } catch (renderError) {
+            console.error("Could not render owner verification error:", renderError);
+            const host = document.body || document.documentElement;
+            host.textContent = "We could not verify your access. Please refresh the page or return to login.";
+        }
         return null;
     }
-
-    const owner = await loadOwnerProfile(user);
-    if (!owner) {
-        window.location.replace("access-denied.html");
-        return null;
-    }
-
-    session = { user, owner };
-    return session;
 }
 
 export async function requireSignedIn() {

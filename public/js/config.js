@@ -1,7 +1,8 @@
 // ============================================================
 // Shared frontend configuration
-// API_BASE is defined only here. Production supplies an HTTPS
-// value through window.GEETA_CONFIG.apiBase before modules load.
+// API_BASE is defined only here. Production supplies either /api
+// behind Hosting or an HTTPS URL through window.GEETA_CONFIG.apiBase
+// before modules load.
 // ============================================================
 
 const LOCAL_DEFAULT_API_BASE = "http://localhost:8080/api";
@@ -18,8 +19,11 @@ function resolveApiBase() {
 
 export const API_BASE = resolveApiBase();
 
-if (window.location.protocol === "https:" && !/^https:\/\//i.test(API_BASE)) {
+const isAbsoluteApiBase = /^[a-z][a-z0-9+.-]*:\/\//i.test(API_BASE)
+    || API_BASE.startsWith("//");
+
+if (window.location.protocol === "https:" && isAbsoluteApiBase && !/^https:\/\//i.test(API_BASE)) {
     console.warn(
-        "Geeta API base is not HTTPS. Production must set window.GEETA_CONFIG.apiBase to an HTTPS backend URL."
+        "Geeta API base is not HTTPS. Production must use /api behind Hosting or an HTTPS backend URL."
     );
 }

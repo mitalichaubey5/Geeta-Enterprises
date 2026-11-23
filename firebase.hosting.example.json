@@ -16,13 +16,9 @@
       {
         "source": "/api/**",
         "run": {
-          "serviceId": "<CLOUD_RUN_SERVICE_ID>",
-          "region": "<CLOUD_RUN_REGION>"
+          "serviceId": "geeta-enterprises-api",
+          "region": "asia-south1"
         }
-      },
-      {
-        "source": "**",
-        "destination": "/index.html"
       }
     ]
   }

@@ -38,7 +38,7 @@ Firebase Authentication signs the owner in. The browser sends the Firebase ID to
 - `public/css/app.css` — shared responsive design system.
 - `public/css/auth.css` — sign-in and access screens.
 
-`public/js/config.js` defines the API base once. Local development defaults to `http://localhost:8080/api`. Production sets `window.GEETA_CONFIG.apiBase` to an HTTPS backend URL before the modules load. All requests use `public/js/api.js`; HTML pages contain no hardcoded API URLs. See `DEPLOYMENT.md`.
+`public/js/config.js` defines the API base once. Local development defaults to `http://localhost:8080/api`. Production sets `window.GEETA_CONFIG.apiBase` to `/api` behind the Firebase Hosting rewrite, or to an HTTPS backend URL when calling Cloud Run directly, before the modules load. All requests use `public/js/api.js`; HTML pages contain no hardcoded API URLs. See `DEPLOYMENT.md`.
 
 ### Backend
 
@@ -117,6 +117,7 @@ The backend tests cover health, protected-endpoint rejection without a token, id
 ## Documentation
 
 - `DEPLOYMENT.md` — configuration, Hosting/Cloud Run plan, Firestore deploy commands, verification, and rollback.
+- `CLOUD_RUN.md` — Phase 2C container, IAM, cost, and next-stage deployment commands.
 - `OWNER_SETUP.md` — Firebase Console setup and deployment checklist.
 - `backend/README.md` — backend configuration, endpoint list, and operational notes.
 - `DATABASE_SCHEMA.md` — Firestore fields and indexes.

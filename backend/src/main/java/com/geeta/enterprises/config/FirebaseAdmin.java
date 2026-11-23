@@ -54,6 +54,9 @@ public class FirebaseAdmin {
                 FirebaseApp app = FirebaseApp.getApps().isEmpty()
                         ? FirebaseApp.initializeApp(options)
                         : FirebaseApp.getInstance();
+                if (credentialsPath == null || credentialsPath.isBlank()) {
+                    log.info("Firebase Admin is using Application Default Credentials.");
+                }
                 resolvedFirestore = FirestoreClient.getFirestore(app);
                 resolvedAuth = FirebaseAuth.getInstance(app);
                 ready = true;
@@ -76,7 +79,7 @@ public class FirebaseAdmin {
                     return GoogleCredentials.fromStream(stream);
                 }
             }
-            log.warn("Firebase credentials file was configured but not found at the given path. Trying Application Default Credentials.");
+            log.warn("Firebase credentials path was configured but is not readable. Falling back to Application Default Credentials without logging the path.");
         }
         return GoogleCredentials.getApplicationDefault();
     }
@@ -91,14 +94,14 @@ public class FirebaseAdmin {
 
     public Firestore firestore() {
         if (!available || firestore == null) {
-            throw new ServiceUnavailableException("The server cannot reach Firebase. Check that GOOGLE_APPLICATION_CREDENTIALS is configured.");
+            throw new ServiceUnavailableException("The server cannot reach Firebase. Check Application Default Credentials on the host.");
         }
         return firestore;
     }
 
     public FirebaseAuth auth() {
         if (!available || auth == null) {
-            throw new ServiceUnavailableException("The server cannot verify sign-in tokens. Check that GOOGLE_APPLICATION_CREDENTIALS is configured.");
+            throw new ServiceUnavailableException("The server cannot verify sign-in tokens. Check Application Default Credentials on the host.");
         }
         return auth;
     }

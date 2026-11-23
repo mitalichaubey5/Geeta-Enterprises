@@ -77,14 +77,14 @@ See `backend/.env.example` for a non-secret template.
 
 ## Production API configuration
 
-Do not invent a backend domain. After a backend HTTPS URL exists, set it before module scripts load:
+Do not invent a backend domain. With the planned Firebase Hosting `/api/**` rewrite, the frontend uses a same-origin path:
 
 ```html
-<script>window.GEETA_CONFIG = { apiBase: "https://<BACKEND_HOST>/api" };</script>
+<script>window.GEETA_CONFIG = { apiBase: "/api" };</script>
 <script type="module" src="js/dashboard.js"></script>
 ```
 
-`public/js/config.production.example.js` contains the placeholder form and is **not loaded**. When the page is HTTPS but the API base is HTTP, the browser logs a warning.
+If calling Cloud Run directly instead, set `apiBase` to the deployed HTTPS URL (`https://<BACKEND_HOST>/api`). `public/js/config.production.example.js` shows both forms and is **not loaded**. When an absolute HTTP API base is used on an HTTPS page, the browser logs a warning.
 
 ## CORS
 
@@ -103,26 +103,35 @@ Firebase Hosting **can** route `/api/**` to Cloud Run using a `run` rewrite. The
 
 ```json
 {
-  "rewrites": [
-    {
-      "source": "/api/**",
-      "run": {
-        "serviceId": "<CLOUD_RUN_SERVICE_ID>",
-        "region": "<CLOUD_RUN_REGION>"
+  "firestore": {
+    "database": "(default)",
+    "location": "asia-south1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "geeta-enterprises-api",
+          "region": "asia-south1"
+        }
       }
-    },
-    { "source": "**", "destination": "/index.html" }
-  ]
+    ]
+  }
 }
 ```
 
-Do not copy this example into `firebase.json` until the Cloud Run service ID and region are known.
+`firebase.hosting.example.json` is inactive. It preserves the current `firebase.json` settings and adds only the `/api/**` rewrite; the original path is passed to Cloud Run. Do not copy it into `firebase.json` until the Cloud Run service exists.
 
 ## Proposed backend hosting
 
 Cloud Run is the appropriate target because this is an HTTP Spring Boot API already integrated with Firebase/GCP, and there is no existing VM, container, or custom server configuration in the project. Firestore is in `asia-south1`; choose that region if available, otherwise the nearest supported region.
 
-Phase 2C would need to add a container definition, build/push an image, deploy Cloud Run with the environment variables above, then activate the Hosting rewrite. **None of this has been done.**
+Phase 2C preparation added `backend/Dockerfile`, `backend/.dockerignore`, `cloudrun/cloud-run-service.yaml`, and `CLOUD_RUN.md`. The image has not been built or pushed, the service has not been deployed, and the Hosting rewrite is still inactive. See `CLOUD_RUN.md` for APIs, IAM, costs, and exact next-stage commands.
 
 ## Firestore rules and indexes
 
@@ -190,7 +199,7 @@ firebase deploy --project geeta-enterprises-db551 --only hosting
 
 - Rules deployment changes browser authorization immediately; it does not write business data. Browser writes become impossible; backend Admin SDK continues normally.
 - Index deployment builds query indexes; it does not modify documents. Ordered report/list queries stop needing fallback reads.
-- Rollback rules: save the currently deployed rules source from Firebase Console before deploying, restore that content into `firestore.rules`, then run the rules deploy command above.
+- Rollback rules: save the currently deployed rules source from Firebase Console before deploying, then restore that saved source into `firestore.rules` and run the rules deploy command above. The expired Phase 1 test-mode snapshot in `firestore.rules.deployed-snapshot.txt` is historical only and must **not** be restored to reopen access; use only a known-good owner-only ruleset.
 - Rollback indexes: restore the previous `firestore.indexes.json`, deploy indexes, and delete any extra composite indexes by ID if the CLI leaves them behind:
 
 ```powershell
@@ -214,8 +223,8 @@ curl -X DELETE `
 ## Remaining blockers
 
 - No production backend HTTPS URL or Cloud Run service exists.
-- No Dockerfile or Cloud Run deployment configuration exists.
-- No production Hosting origin is known, so CORS and `GEETA_CONFIG.apiBase` remain placeholders.
+- Dockerfile and Cloud Run service template are prepared but the image has not been built/pushed and the service has not been deployed.
+- No production Hosting origin is known. Replace `<FIREBASE_HOSTING_ORIGIN>` in `cloudrun/cloud-run-service.yaml` with the real HTTPS Hosting origin (for example `https://geeta-enterprises-db551.web.app`) before deploying; `GEETA_CONFIG.apiBase` can stay `/api` when using the Hosting rewrite.
 - Firebase rules and indexes are not deployed.
 - Firebase Web API key restrictions are not documented.
 - No Firestore emulator/integration E2E coverage for money/stock/auth flows.

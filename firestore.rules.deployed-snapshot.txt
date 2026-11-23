@@ -1,0 +1,19 @@
+HISTORICAL SNAPSHOT ONLY — NOT A SAFE ROLLBACK TARGET.
+
+This is the stale Firebase test-mode ruleset that was active during Phase 1
+(ruleset 97e20ada-51f4-415d-bdb4-a1770b322dfe). It expired on 21 Jun 2026 and
+must not be restored to reopen access. It is recorded only as evidence of the
+pre-Phase-2 deployed state. No gcloud/Firebase CLI command available locally can
+re-fetch the deployed rules source, so verify the exact source in Firebase
+Console before any rollback. Roll back only to a known-good owner-only ruleset.
+
+--- BEGIN DEPLOYED RULES SOURCE (Phase 1 snapshot) ---
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2026, 6, 21);
+    }
+  }
+}
+--- END DEPLOYED RULES SOURCE ---

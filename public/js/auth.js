@@ -7,14 +7,51 @@ import { api, ApiError } from "./api.js";
 import { observeAuth, waitForAuthState, signOutFirebase } from "./auth-core.js";
 import {
     signInWithEmailAndPassword,
-    signInWithPopup,
-    GoogleAuthProvider,
-    sendPasswordResetEmail
+    sendPasswordResetEmail,
+    reauthenticateWithCredential,
+    verifyBeforeUpdateEmail,
+    EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 export { observeAuth, waitForAuthState };
 
 let session = { user: null, owner: null };
+
+const PENDING_EMAIL_CHANGE_KEY = "geeta.ownerEmailChangePending";
+const EMAIL_CHANGE_TTL_MS = 30 * 60 * 1000;
+
+function createEmailChangeNonce() {
+    const bytes = new Uint8Array(16);
+    if (!globalThis.crypto?.getRandomValues) {
+        throw new Error("Secure random generation is unavailable. Use HTTPS or localhost.");
+    }
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function storePendingOwnerEmailChange(record) {
+    if (!globalThis.localStorage) {
+        throw new Error("Browser storage is unavailable. Use the same browser to open the verification link.");
+    }
+    globalThis.localStorage.setItem(PENDING_EMAIL_CHANGE_KEY, JSON.stringify(record));
+}
+
+export function readPendingOwnerEmailChange() {
+    try {
+        const raw = globalThis.localStorage?.getItem(PENDING_EMAIL_CHANGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+export function clearPendingOwnerEmailChange() {
+    try {
+        globalThis.localStorage?.removeItem(PENDING_EMAIL_CHANGE_KEY);
+    } catch {
+        // Best-effort cleanup only.
+    }
+}
 
 export function getSession() {
     return session;
@@ -126,10 +163,62 @@ export async function loginWithEmail(email, password) {
     return signInWithEmailAndPassword(auth, email.trim(), password);
 }
 
-export async function loginWithGoogle() {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    return signInWithPopup(auth, provider);
+export async function startOwnerEmailChange(newEmail, currentPassword) {
+    const sessionOwner = getSession().owner;
+    if (!sessionOwner || sessionOwner.role !== "owner" || sessionOwner.active !== true) {
+        throw new Error("Only the active owner can change the sign-in email.");
+    }
+
+    const user = auth.currentUser;
+    if (!user || !user.email || !user.uid) {
+        throw new Error("Sign in with the owner email account before changing the email.");
+    }
+    if (sessionOwner.id && sessionOwner.id !== user.uid) {
+        throw new Error("The owner session does not match the signed-in account.");
+    }
+
+    const normalizedNewEmail = String(newEmail || "").trim().toLowerCase();
+    const normalizedCurrentEmail = String(user.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedNewEmail)) {
+        throw new Error("Enter a valid new email address.");
+    }
+    if (normalizedNewEmail === normalizedCurrentEmail) {
+        throw new Error("The new email must be different from the current sign-in email.");
+    }
+    if (!currentPassword) {
+        throw new Error("Enter the current owner password to continue.");
+    }
+
+    // Do not pre-check email availability with fetchSignInMethodsForEmail().
+    // Email Enumeration Protection can return an empty list for an existing email.
+    // Firebase's verifyBeforeUpdateEmail() below is the authoritative check and
+    // reports auth/email-already-in-use when the address is already registered.
+    const credential = EmailAuthProvider.credential(normalizedCurrentEmail, currentPassword);
+    await reauthenticateWithCredential(user, credential);
+
+    const nonce = createEmailChangeNonce();
+    const returnUrl = new URL("./admin-settings.html", window.location.href);
+    returnUrl.searchParams.set("emailChangeVerification", "success");
+    returnUrl.searchParams.set("emailChangeNonce", nonce);
+    const actionCodeSettings = {
+        url: returnUrl.toString(),
+        handleCodeInApp: false
+    };
+
+    storePendingOwnerEmailChange({
+        expectedEmail: normalizedNewEmail,
+        uid: user.uid,
+        nonce,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + EMAIL_CHANGE_TTL_MS
+    });
+
+    try {
+        return await verifyBeforeUpdateEmail(user, normalizedNewEmail, actionCodeSettings);
+    } catch (error) {
+        clearPendingOwnerEmailChange();
+        throw error;
+    }
 }
 
 export async function requestPasswordReset(email) {
@@ -157,8 +246,8 @@ export function authErrorMessage(error) {
         "auth/invalid-credential": "Email or password is incorrect.",
         "auth/too-many-requests": "Too many attempts. Please wait and try again.",
         "auth/network-request-failed": "Network error. Check your internet connection.",
-        "auth/popup-closed-by-user": "Google sign-in was closed before it completed.",
-        "auth/popup-blocked": "Your browser blocked the Google sign-in popup.",
+        "auth/email-already-in-use": "That email is already registered in Firebase Authentication. The owner account was not changed; stop and check the Firebase Console.",
+        "auth/requires-recent-login": "For security, sign out and sign in again, then retry.",
         "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication.",
         "auth/unauthorized-domain": "This website domain is not authorised in Firebase Authentication."
     };

@@ -19,6 +19,10 @@ RUN ./mvnw -B -ntp verify
 FROM eclipse-temurin:17-jre-jammy AS runtime
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /workspace/target/enterprises-api-1.0.0.jar /app/app.jar
 
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser \
@@ -35,7 +39,7 @@ EXPOSE 8080
 ENTRYPOINT [
     "java",
     "-Djava.security.egd=file:/dev/./urandom",
-    "-XX:MaxRAMPercentage=75.0",
+    "-XX:MaxRAMPercentage=60.0",
     "-jar",
     "/app/app.jar"
 ]

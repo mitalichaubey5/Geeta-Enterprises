@@ -214,7 +214,11 @@ public class QuotationService {
             if (!owner.uid().equals(Maps.string(current, "ownerId"))) {
                 throw new NotFoundException("Quotation not found.");
             }
-            if ("converted".equals(Maps.string(current, "status"))) {
+            String currentStatus = Maps.string(current, "status", "draft");
+            if ("cancelled".equals(currentStatus)) {
+                return current;
+            }
+            if ("converted".equals(currentStatus)) {
                 throw new BadRequestException("A converted quotation cannot be cancelled.");
             }
 
@@ -336,13 +340,18 @@ public class QuotationService {
             taxableAmount += Maps.number(line, "taxable");
             gstTotal += Maps.number(line, "gstAmount");
         }
+        gstTotal = Numbers.round2(gstTotal);
+        // Match SaleMath: round the GST total first, then put the leftover paisa in SGST.
+        double cgstAmount = Numbers.round2(gstTotal / 2);
+        double sgstAmount = Numbers.round2(gstTotal - cgstAmount);
+
         Map<String, Object> totals = new LinkedHashMap<>();
         totals.put("subtotal", Numbers.round2(subtotal));
         totals.put("discountTotal", Numbers.round2(discountTotal));
         totals.put("taxableAmount", Numbers.round2(taxableAmount));
-        totals.put("gstTotal", Numbers.round2(gstTotal));
-        totals.put("cgstAmount", Numbers.round2(gstTotal / 2));
-        totals.put("sgstAmount", Numbers.round2(gstTotal / 2));
+        totals.put("gstTotal", gstTotal);
+        totals.put("cgstAmount", cgstAmount);
+        totals.put("sgstAmount", sgstAmount);
         totals.put("grandTotal", Numbers.round2(taxableAmount + gstTotal));
         return totals;
     }

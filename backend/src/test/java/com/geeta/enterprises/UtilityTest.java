@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UtilityTest {
@@ -25,6 +26,26 @@ class UtilityTest {
         assertNotEquals(
                 Ids.saleId("owner-a", "retry-key-1"),
                 Ids.saleId("owner-b", "retry-key-1")
+        );
+    }
+
+    @Test
+    void customerPhoneKeyIsDeterministicFullHashAndOwnerScoped() {
+        String first = Ids.customerPhoneKeyId("owner-a", "919876543210");
+        assertEquals(first, Ids.customerPhoneKeyId("owner-a", "919876543210"));
+        assertNotEquals(first, Ids.customerPhoneKeyId("owner-b", "919876543210"));
+        assertNotEquals(first, Ids.customerPhoneKeyId("owner-a", "919876543211"));
+        assertTrue(first.startsWith("cph_"));
+        assertEquals(68, first.length());
+        assertTrue(first.substring(4).matches("[0-9a-f]{64}"));
+        assertTrue(!first.contains("919876543210"));
+    }
+
+    @Test
+    void customerPhoneKeyRejectsNonCanonicalPhone() {
+        assertThrows(
+                com.geeta.enterprises.exception.BadRequestException.class,
+                () -> Ids.customerPhoneKeyId("owner-a", "+91 98765 43210")
         );
     }
 

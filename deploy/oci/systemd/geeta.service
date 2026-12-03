@@ -1,0 +1,19 @@
+[Unit]
+Description=Geeta Enterprises API (Docker Compose)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/geeta/app
+EnvironmentFile=/opt/geeta/.env
+ExecStart=/usr/bin/docker compose --env-file /opt/geeta/.env -f /opt/geeta/app/deploy/oci/docker-compose.yml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file /opt/geeta/.env -f /opt/geeta/app/deploy/oci/docker-compose.yml down
+RemainAfterExit=yes
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

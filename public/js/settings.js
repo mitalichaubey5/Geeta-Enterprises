@@ -2,7 +2,8 @@
 // Shop settings and owner account
 // ============================================================
 
-import { requireOwner, getSession, requestPasswordReset, authErrorMessage } from "./auth.js";
+import { auth } from "./firebase.js";
+import { requireOwner, getSession, loadOwnerProfile, readPendingOwnerEmailChange, clearPendingOwnerEmailChange, requestPasswordReset, startOwnerEmailChange, authErrorMessage } from "./auth.js";
 import { renderShell, pageHeader } from "./layout.js";
 import { ensureSettings, saveSettings, firestoreErrorMessage } from "./data.js";
 import {
@@ -27,7 +28,15 @@ if (session) {
     content.innerHTML = `
         <div class="loading-state" role="status"><span class="spinner"></span><span>Loading settings…</span></div>
     `;
+
+    // The topbar button is outside replaceable page content, so bind it once here.
+    document.getElementById("save-settings-top")?.addEventListener("click", save);
+
     initialise();
+
+    function normalizeEmail(value) {
+        return String(value || "").trim().toLowerCase();
+    }
 
     async function initialise() {
         try {
@@ -41,6 +50,83 @@ if (session) {
                     <div><strong>Settings could not load.</strong><br>${escapeHtml(firestoreErrorMessage(error))}</div>
                 </div>
             `;
+        } finally {
+            await handleEmailChangeReturn();
+        }
+    }
+
+    async function handleEmailChangeReturn() {
+        const params = new URLSearchParams(window.location.search);
+        const status = params.get("emailChangeVerification");
+        const errorCode = params.get("error_code") || params.get("error") || "";
+        const returnedNonce = params.get("emailChangeNonce") || "";
+        if (!status && !errorCode && !returnedNonce) return;
+
+        const cleanUrl = new URL(window.location.href);
+        for (const key of ["emailChangeVerification", "emailChangeNonce", "error_code", "error", "oobCode", "apiKey", "mode", "continueUrl", "lang"]) {
+            cleanUrl.searchParams.delete(key);
+        }
+        window.history.replaceState({}, document.title, `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
+
+        if (status !== "success") {
+            if (status === "expired" || /expired|already been used/i.test(errorCode)) {
+                clearPendingOwnerEmailChange();
+                toast("That verification link has expired or was already used. Send a new link and open the newest email.", "warning");
+                return;
+            }
+            clearPendingOwnerEmailChange();
+            toast("Owner email verification could not be completed. Check the email and try again if needed.", "error");
+            return;
+        }
+
+        const pending = readPendingOwnerEmailChange();
+        if (!pending || !returnedNonce || pending.nonce !== returnedNonce) {
+            toast("No matching pending email verification was found on this device. Open the newest link in the same browser where you requested it, or check the sign-in email in the owner account card.", "warning");
+            return;
+        }
+
+        if (!Number.isFinite(pending.expiresAt) || Date.now() > pending.expiresAt) {
+            clearPendingOwnerEmailChange();
+            toast("That verification link has expired. Send a new link and open the newest email.", "warning");
+            return;
+        }
+
+        const expectedEmail = normalizeEmail(pending.expectedEmail);
+        if (!expectedEmail || !pending.uid || !pending.nonce) {
+            clearPendingOwnerEmailChange();
+            toast("The pending email verification record is incomplete. Send a new link and try again.", "warning");
+            return;
+        }
+
+        const user = auth.currentUser;
+        if (!user || user.uid !== pending.uid) {
+            toast("The signed-in account does not match the owner who requested this email change.", "warning");
+            return;
+        }
+
+        try {
+            await user.reload();
+            const refreshedUser = auth.currentUser;
+            if (!refreshedUser || refreshedUser.uid !== pending.uid || normalizeEmail(refreshedUser.email) !== expectedEmail) {
+                toast("The owner email has not changed yet. Check the newest verification email or request a new link.", "warning");
+                return;
+            }
+
+            await refreshedUser.getIdToken(true);
+            const refreshedOwner = await loadOwnerProfile(refreshedUser);
+            if (!refreshedOwner || refreshedOwner.id !== pending.uid || normalizeEmail(refreshedOwner.email) !== expectedEmail) {
+                toast("The owner account could not be refreshed. Sign out and back in to confirm the email change.", "warning");
+                return;
+            }
+
+            getSession().user = refreshedUser;
+            getSession().owner = refreshedOwner;
+            clearPendingOwnerEmailChange();
+            if (settings) renderPage();
+            toast("Owner email updated. The same account and UID were preserved.", "success");
+        } catch (error) {
+            console.error("Owner email verification could not be confirmed:", error);
+            toast("Email updated, but this page could not confirm it. Sign out and back in to verify.", "warning");
         }
     }
 
@@ -178,10 +264,27 @@ if (session) {
                             </div>
                             <div class="divider"></div>
                             <p class="text-muted" style="font-size:11px;">
-                                For security, passwords are managed by Firebase Authentication. Send a reset email to the signed-in address if you need to change it.
+                                Passwords are managed by Firebase Authentication. The owner UID and Firestore owner record are never changed by an email change.
                             </p>
                             <button type="button" class="btn btn-secondary" id="send-password-reset">
                                 <i class="fa-solid fa-key"></i> Send password reset email
+                            </button>
+
+                            <div class="divider"></div>
+                            <h3 style="font-size:14px;margin:0 0 8px;">Change owner sign-in email</h3>
+                            <p class="text-muted" style="font-size:11px;">
+                                Enter the new owner email and current password. A verification link is sent only after you choose the button below. The Firebase UID and owner permissions stay the same.
+                            </p>
+                            <div class="form-group">
+                                <label for="owner-new-email">New sign-in email</label>
+                                <input id="owner-new-email" type="email" autocomplete="email" placeholder="new-owner@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="owner-current-password">Current password</label>
+                                <input id="owner-current-password" type="password" autocomplete="current-password" placeholder="Current owner password">
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="start-email-change">
+                                <i class="fa-solid fa-envelope-circle-check"></i> Send verification to new email
                             </button>
                         </div>
                     </section>
@@ -222,7 +325,6 @@ if (session) {
     }
 
     function bindPageEvents() {
-        document.getElementById("save-settings-top")?.addEventListener("click", save);
         document.getElementById("save-settings")?.addEventListener("click", save);
         document.getElementById("save-settings-bottom")?.addEventListener("click", save);
 
@@ -260,6 +362,37 @@ if (session) {
                 setBusy(event.currentTarget, false);
             }
         });
+
+       document.getElementById("start-email-change")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+
+    const owner = getSession().owner;
+    if (!owner || owner.role !== "owner" || owner.active !== true) {
+        toast("Only the active owner can change the sign-in email.", "error");
+        return;
+    }
+
+    const newEmail = String(document.getElementById("owner-new-email")?.value || "").trim();
+    const currentPassword = String(document.getElementById("owner-current-password")?.value || "");
+
+    if (!newEmail || !currentPassword) {
+        toast("Enter the new email and current password.", "warning");
+        return;
+    }
+
+    setBusy(button, true, "Sending...");
+
+    try {
+        await startOwnerEmailChange(newEmail, currentPassword);
+        toast(`Verification link sent to ${newEmail}. The email is not changed until that link is opened.`, "success");
+        document.getElementById("owner-current-password").value = "";
+    } catch (error) {
+        console.error("Owner email change failed:", error);
+        toast(authErrorMessage(error), "error");
+    } finally {
+        setBusy(button, false);
+    }
+});
     }
 
     async function save() {

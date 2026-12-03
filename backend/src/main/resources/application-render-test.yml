@@ -1,0 +1,37 @@
+# Isolated profile for Render Free test deployment only.
+# Firebase Admin is disabled and no business API is reachable.
+spring:
+  application:
+    name: geeta-enterprises-api-test
+
+server:
+  address: 0.0.0.0
+  port: ${PORT:10000}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+app:
+  cors:
+    allowed-origins: ""
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}
+  health:
+    service-name: geeta-enterprises-api-test
+    include-firebase-status: false
+    include-project-id: false
+
+firebase:
+  enabled: false
+  project-id: render-test-local
+  credentials-path: ""
+
+logging:
+  level:
+    root: INFO
+    com.geeta.enterprises: INFO
+    com.google.firebase: WARN
+    com.google.cloud: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"

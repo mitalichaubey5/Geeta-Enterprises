@@ -1,6 +1,10 @@
 # Geeta Enterprises Shop Management
 
-Owner-only shop management system with a responsive HTML/CSS/vanilla-JavaScript frontend and a Spring Boot REST API.
+Owner-only shop management system built with a responsive HTML/CSS/vanilla-JavaScript ES-module frontend and a Spring Boot REST API.
+
+**Stack:** Java 17, Spring Boot 3.2.5, Spring Security, Firebase Admin SDK 9.3.0, Cloud Firestore, Firebase Authentication, Firebase JS SDK 10.12.2, Maven wrapper, Docker, and Firebase Hosting-compatible static files.
+
+**Implemented features:** owner sign-in and authorization, dashboard, customer directory with deterministic phone reservation keys, stock/inventory and history, GST invoicing with transactional stock deduction, quotations and conversion, workers and attendance, date-range reports, low-stock notifications, shop settings, UPI QR payment, and a nonce-verified owner email-change flow.
 
 Firebase Authentication signs the owner in. The browser sends the Firebase ID token to the backend. The backend verifies the token, checks `owners/{uid}` for `role = "owner"` and `active = true`, and then performs all critical Firestore reads and writes with the Admin SDK.
 
@@ -12,6 +16,7 @@ Firebase Authentication signs the owner in. The browser sends the Firebase ID to
 | `public/login.html` | Owner sign-in |
 | `public/access-denied.html` | Safe owner provisioning instructions |
 | `public/dashboard.html` | Live business overview |
+| `public/customers.html` | Customer directory and phone uniqueness checks |
 | `public/stock.html` | Inventory and stock history |
 | `public/billing.html` | Create GST invoices |
 | `public/invoice.html` | Invoice history, print, cancel |
@@ -30,6 +35,7 @@ Firebase Authentication signs the owner in. The browser sends the Firebase ID to
 - `public/js/firebase.js` — the only Firebase initialisation.
 - `public/js/auth.js` — Firebase sign-in and owner guard. It verifies the signed-in owner through the backend `/api/auth/me` endpoint; the browser does not read Firestore for authentication.
 - `public/js/api.js` — shared REST client. Attaches the Firebase Bearer token, handles timeouts, JSON errors, login redirects, and field errors.
+- `public/js/customers.js` — customer directory UI and customer phone uniqueness feedback.
 - `public/js/data.js` — compatibility data layer. Every export used by the pages now calls the backend API; it no longer performs Firestore writes.
 - `public/js/layout.js` — shared sidebar, top bar, and page shell.
 - `public/js/ui.js` — formatting, dialogs, toasts, and state helpers.
@@ -52,6 +58,8 @@ Firebase Authentication signs the owner in. The browser sends the Firebase ID to
 - `backend/src/main/java/com/geeta/enterprises/util` — dates, money rounding, ids, and Firestore helpers.
 
 `backend/README.md` lists the API surface and local run instructions.
+
+A separate `render-test` Spring profile is included for a Firebase-isolated Render Free smoke test. It binds to `0.0.0.0` and the platform-provided `PORT`, disables Firebase Admin, denies every business API, and exposes only `GET /api/health`. It is configured by `render.yaml` and must never be used with production credentials.
 
 ## Local development
 
@@ -96,9 +104,10 @@ cd backend
 .\mvnw.cmd test
 cd ..
 node --experimental-default-type=module tests\frontend\billing-calc.test.mjs
+node --experimental-default-type=module tests\frontend\customer-regression.test.mjs
 ```
 
-The backend tests cover health, protected-endpoint rejection without a token, idempotency-id determinism, money rounding, date helpers, item/invoice discount allocation, and CGST/SGST versus IGST totals. The frontend test covers the same invoice arithmetic plus the Reports date-parser regression. Firebase integration and full browser flows require credentials and are listed in `TESTING_CHECKLIST.md`.
+The backend suite currently has 86 tests. It covers health, protected-endpoint rejection without a token, Render test-profile isolation, idempotency-id determinism, money rounding, date helpers, item/invoice discount allocation, customer phone reservation behavior, CGST/SGST versus IGST totals, and sale/cancellation flows. The published frontend tests cover invoice arithmetic, Reports date parsing, and customer regressions. An owner-specific authentication regression check is kept local because it references owner-specific fixture data and is not published. Firebase integration and full browser flows require credentials and are listed in `TESTING_CHECKLIST.md`.
 
 ## Security and data safety
 
@@ -118,11 +127,14 @@ The backend tests cover health, protected-endpoint rejection without a token, id
 
 - `DEPLOYMENT.md` — configuration, Hosting/Cloud Run plan, Firestore deploy commands, verification, and rollback.
 - `CLOUD_RUN.md` — Phase 2C container, IAM, cost, and next-stage deployment commands.
+- `OCI_DEPLOYMENT.md` — Phase 2D OCI Always Free ARM64, Docker Compose, Nginx HTTPS, backup, and cost-control guide.
+- `render.yaml` — isolated Render Free test-only Blueprint; Firebase Admin is disabled and only the health endpoint is exposed.
 - `OWNER_SETUP.md` — Firebase Console setup and deployment checklist.
+- `CUSTOMER_PHONE_UNIQUENESS.md` — deterministic owner-scoped customer phone reservation design.
 - `backend/README.md` — backend configuration, endpoint list, and operational notes.
 - `DATABASE_SCHEMA.md` — Firestore fields and indexes.
 - `TESTING_CHECKLIST.md` — required runtime walkthrough.
 
 ## Deployment status
 
-The local code has **not** been deployed. The live site, production Firestore data, rules, and indexes have not been modified. Do not run `firebase deploy` or change production data without explicit owner approval.
+The local code has **not** been deployed. Firebase Hosting, Cloud Run, OCI, and Render configurations are prepared only; no live backend, site, production Firestore data, rules, or indexes were created or modified by this repository work. The `render-test` profile is intended only for an isolated health-only smoke test with no Firebase credentials. Do not run `firebase deploy`, create cloud resources, or change production data without explicit owner approval.

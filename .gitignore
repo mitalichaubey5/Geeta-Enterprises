@@ -87,6 +87,10 @@ service-account*.json
 serviceAccount*.json
 backend/credentials/
 backend/src/main/resources/credentials/
+deploy/oci/secrets/
+deploy/oci/.env
+dist-firebase/
+public/js/config.production.js
 *.pem
 
 # Project backups and build artifacts
@@ -102,3 +106,62 @@ backups/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Private credentials and key material (never version these)
+*.p12
+*.pfx
+*.key
+*.kdbx
+*.gpg
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*-firebase-adminsdk*.json
+credentials/
+secrets/
+**/credentials/
+**/secrets/
+
+# Local environment variants
+.env.*
+!.env.example
+!backend/.env.example
+!deploy/oci/.env.example
+
+# Backups, local snapshots, and generated reports
+*.sql
+*.dump
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*deployed-snapshot*
+*snapshot*.txt
+TEST_DATA_CLEANUP_REPORT.md
+*cleanup-report*.md
+
+# Generated test and build output
+**/target/
+**/build/
+**/dist/
+dist-firebase/
+coverage/
+.nyc_output/
+
+# Temporary/accidental local artifacts
+*.swp
+*.swo
+*~
+e -File -Include*
+t `n--- CURRENT API CONFIG*
+
+# Owner-specific runbook contains personal account identifiers
+OWNER_EMAIL_CHANGE.md
+
+# Offline migration tooling is local-only: it handles snapshots/HMAC artifacts
+tools/customer-phone-migration/
+
+# Accidental local output artifact
+t *CURRENT API CONFIG*

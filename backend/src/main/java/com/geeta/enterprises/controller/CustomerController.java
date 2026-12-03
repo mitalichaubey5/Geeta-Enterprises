@@ -1,7 +1,6 @@
 package com.geeta.enterprises.controller;
 
 import com.geeta.enterprises.dto.CustomerRequest;
-import com.geeta.enterprises.dto.PageResponse;
 import com.geeta.enterprises.model.AuthenticatedOwner;
 import com.geeta.enterprises.security.CurrentOwner;
 import com.geeta.enterprises.service.CustomerService;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -39,8 +37,10 @@ public class CustomerController {
             @RequestParam(defaultValue = "50") int size
     ) {
         AuthenticatedOwner owner = CurrentOwner.require(authentication);
-        List<Map<String, Object>> rows = customers.list(owner, max);
-        return page == null ? rows : PageResponse.of(rows, page, size);
+        if (page == null) {
+            return customers.list(owner, max);
+        }
+        return customers.listPage(owner, page, size);
     }
 
     @PostMapping

@@ -9,6 +9,8 @@ import com.geeta.enterprises.exception.BadRequestException;
 
 public final class Ids {
 
+    private static final String CUSTOMER_PHONE_KEY_DOMAIN = "geeta.customer.phone.v1";
+
     private Ids() {
     }
 
@@ -22,6 +24,26 @@ public final class Ids {
             throw new BadRequestException("A valid idempotencyKey is required.");
         }
         return "sale_" + sha256(ownerId + ":" + key).substring(0, 40);
+    }
+
+    /**
+     * Deterministic owner-scoped reservation id for a canonical phone number.
+     * Length-prefixed fields avoid ambiguity between the owner UID and phone.
+     * The full digest is retained; the raw phone number is never part of the id.
+     */
+    public static String customerPhoneKeyId(String ownerId, String canonicalPhone) {
+        String owner = Text.clean(ownerId);
+        String phone = Text.clean(canonicalPhone);
+        if (owner.isBlank()) {
+            throw new BadRequestException("A valid owner is required.");
+        }
+        if (!phone.matches("\\d+")) {
+            throw new BadRequestException("A canonical phone number is required.");
+        }
+        String encoded = CUSTOMER_PHONE_KEY_DOMAIN
+                + "|owner=" + owner.length() + ":" + owner
+                + "|phone=" + phone.length() + ":" + phone;
+        return "cph_" + sha256(encoded);
     }
 
     public static String sha256(String value) {

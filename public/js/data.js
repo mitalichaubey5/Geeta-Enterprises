@@ -155,6 +155,7 @@ export async function createSale({
         saleId: resolvedId || savedSale.id,
         invoiceNumber: result.invoiceNumber || savedSale.invoiceNumber,
         duplicate: Boolean(result.duplicate),
+        customerDirectoryConflict: result.customerDirectoryConflict === true,
         sale: savedSale
     };
 }

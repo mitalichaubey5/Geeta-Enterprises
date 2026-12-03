@@ -6,7 +6,6 @@ import {
     observeAuth,
     loadOwnerProfile,
     loginWithEmail,
-    loginWithGoogle,
     requestPasswordReset,
     authErrorMessage
 } from "./auth.js";
@@ -16,7 +15,6 @@ const form = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const submitButton = document.getElementById("login-submit");
-const googleButton = document.getElementById("google-login");
 const resetButton = document.getElementById("forgot-password");
 const toggleButton = document.getElementById("password-toggle");
 const message = document.getElementById("auth-message");
@@ -43,7 +41,6 @@ function hideMessage() {
 
 function setLoading(loading) {
     submitButton.disabled = loading;
-    googleButton.disabled = loading;
     resetButton.disabled = loading;
     submitButton.innerHTML = loading
         ? '<i class="fa-solid fa-circle-notch fa-spin"></i> Signing in…'
@@ -91,27 +88,6 @@ form.addEventListener("submit", async (event) => {
         if (!owner) {
             showMessage(
                 'This account is not authorised as the shop owner. ' +
-                '<a href="access-denied.html">Open the owner setup instructions</a>.'
-            );
-            return;
-        }
-        window.location.replace(safeNextPage());
-    } catch (error) {
-        showMessage(escapeHtml(authErrorMessage(error)));
-    } finally {
-        setLoading(false);
-    }
-});
-
-googleButton.addEventListener("click", async () => {
-    hideMessage();
-    setLoading(true);
-    try {
-        const credential = await loginWithGoogle();
-        const owner = await loadOwnerProfile(credential.user);
-        if (!owner) {
-            showMessage(
-                'This Google account is not authorised as the shop owner. ' +
                 '<a href="access-denied.html">Open the owner setup instructions</a>.'
             );
             return;

@@ -1,0 +1,25 @@
+# Render Blueprint for an isolated Render Free TEST deployment only.
+# No Firebase credentials, no Firestore access, no business data APIs.
+services:
+  - type: web
+    name: geeta-enterprises-api-test
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    rootDir: ./backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: SPRING_PROFILES_ACTIVE
+        value: render-test
+      - key: FIREBASE_ADMIN_ENABLED
+        value: "false"
+      - key: FIREBASE_PROJECT_ID
+        value: render-test-local
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: ""

@@ -100,7 +100,7 @@ export function initials(name) {
 }
 
 export function normalisePhone(value) {
-    return String(value || "").replace(/[^\d+]/g, "");
+    return String(value || "").replace(/\D/g, "");
 }
 
 export function isValidPhone(value) {

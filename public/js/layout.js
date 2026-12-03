@@ -10,6 +10,7 @@ const NAV_ITEMS = [
     { key: "dashboard", label: "Dashboard", href: "dashboard.html", icon: "fa-chart-pie" },
     { key: "inventory", label: "Inventory", href: "stock.html", icon: "fa-boxes-stacked" },
     { key: "billing", label: "Billing", href: "billing.html", icon: "fa-file-invoice-dollar" },
+    { key: "customers", label: "Customers", href: "customers.html", icon: "fa-address-book" },
     { key: "invoices", label: "Invoices", href: "invoice.html", icon: "fa-file-lines" },
     { key: "quotations", label: "Quotations", href: "quotation.html", icon: "fa-file-signature" },
     { key: "workers", label: "Workers", href: "workers.html", icon: "fa-users" },

@@ -527,6 +527,9 @@ if (session) {
             });
 
             toast(`Invoice ${result.invoiceNumber} saved. Stock updated.`);
+            if (result.customerDirectoryConflict === true) {
+                toast("Customer directory was not updated because of a phone reservation conflict. It needs attention.", "warning");
+            }
             const savedSale = result.sale;
             resetBill();
             try {

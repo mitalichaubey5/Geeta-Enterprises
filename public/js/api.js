@@ -129,6 +129,7 @@ export const api = {
     adjustStock: (id, body) => request(`/products/${encodeURIComponent(id)}/stock-adjustments`, { method: "POST", body }),
 
     listCustomers: (max = 500) => request("/customers" + queryString({ max })),
+    listCustomersPage: ({ page = 0, size = 100 } = {}) => request("/customers" + queryString({ page, size })),
     createCustomer: (body) => request("/customers", { method: "POST", body }),
     updateCustomer: (id, body) => request(`/customers/${encodeURIComponent(id)}`, { method: "PUT", body }),
 

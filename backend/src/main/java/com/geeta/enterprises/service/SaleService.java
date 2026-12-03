@@ -6,6 +6,7 @@ import com.geeta.enterprises.dto.CustomerRequest;
 import com.geeta.enterprises.dto.SaleItemRequest;
 import com.geeta.enterprises.dto.SaleRequest;
 import com.geeta.enterprises.exception.BadRequestException;
+import com.geeta.enterprises.exception.ConflictException;
 import com.geeta.enterprises.exception.NotFoundException;
 import com.geeta.enterprises.model.AuthenticatedOwner;
 import com.geeta.enterprises.repository.SaleRepository;
@@ -535,20 +536,33 @@ public class SaleService {
             return response;
         });
 
-        if (!Boolean.TRUE.equals(result.get("duplicate"))) {
-            try {
-                CustomerRequest directoryCustomer = new CustomerRequest(
-                        Maps.string(Maps.map(result.get("customer")), "name"),
-                        Maps.string(Maps.map(result.get("customer")), "phone"),
-                        Maps.string(Maps.map(result.get("customer")), "gstin"),
-                        Maps.string(Maps.map(result.get("customer")), "address")
-                );
-                customers.upsert(owner, directoryCustomer);
-            } catch (RuntimeException exception) {
-                log.warn("Customer directory update failed after a completed sale: {}", exception.getClass().getSimpleName());
-            }
-        }
+        syncCustomerDirectory(owner, result);
         return result;
+    }
+
+    /**
+     * Customer directory writes are best-effort after a sale has committed.
+     * A phone reservation conflict is reported in the response instead of
+     * turning the committed sale into a failure.
+     */
+    void syncCustomerDirectory(AuthenticatedOwner owner, Map<String, Object> result) {
+        if (Boolean.TRUE.equals(result.get("duplicate"))) {
+            return;
+        }
+        try {
+            CustomerRequest directoryCustomer = new CustomerRequest(
+                    Maps.string(Maps.map(result.get("customer")), "name"),
+                    Maps.string(Maps.map(result.get("customer")), "phone"),
+                    Maps.string(Maps.map(result.get("customer")), "gstin"),
+                    Maps.string(Maps.map(result.get("customer")), "address")
+            );
+            customers.upsert(owner, directoryCustomer);
+        } catch (ConflictException exception) {
+            log.warn("Committed sale customer-directory synchronization hit a phone reservation conflict; customer was not updated.");
+            result.put("customerDirectoryConflict", true);
+        } catch (RuntimeException exception) {
+            log.warn("Customer directory update failed after a completed sale: {}", exception.getClass().getSimpleName());
+        }
     }
 
     private List<RequestedItem> requestedFromRequest(List<SaleItemRequest> items) {

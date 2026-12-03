@@ -1,8 +1,9 @@
 // ============================================================
 // Shared frontend configuration
-// API_BASE is defined only here. Production supplies either /api
-// behind Hosting or an HTTPS URL through window.GEETA_CONFIG.apiBase
-// before modules load.
+// API_BASE is defined only here. Production must explicitly set
+// window.GEETA_CONFIG.apiBase to the HTTPS OCI API URL before modules load.
+// Relative /api is supported only when explicitly configured and the frontend
+// and API share one origin. Firebase Hosting does not proxy /api to OCI.
 // ============================================================
 
 const LOCAL_DEFAULT_API_BASE = "http://localhost:8080/api";
@@ -22,8 +23,12 @@ export const API_BASE = resolveApiBase();
 const isAbsoluteApiBase = /^[a-z][a-z0-9+.-]*:\/\//i.test(API_BASE)
     || API_BASE.startsWith("//");
 
-if (window.location.protocol === "https:" && isAbsoluteApiBase && !/^https:\/\//i.test(API_BASE)) {
+if (window.location.protocol === "https:" && API_BASE === LOCAL_DEFAULT_API_BASE) {
     console.warn(
-        "Geeta API base is not HTTPS. Production must use /api behind Hosting or an HTTPS backend URL."
+        "Geeta API base is still localhost. Set window.GEETA_CONFIG.apiBase to the deployed HTTPS OCI API URL before module scripts load."
+    );
+} else if (window.location.protocol === "https:" && isAbsoluteApiBase && !/^https:\/\//i.test(API_BASE)) {
+    console.warn(
+        "Geeta API base is not HTTPS. Production must use the deployed HTTPS OCI API URL."
     );
 }

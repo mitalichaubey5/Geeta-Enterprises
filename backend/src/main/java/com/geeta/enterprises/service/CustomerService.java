@@ -1,8 +1,8 @@
 package com.geeta.enterprises.service;
 
 import com.geeta.enterprises.dto.CustomerRequest;
+import com.geeta.enterprises.dto.PageResponse;
 import com.geeta.enterprises.exception.BadRequestException;
-import com.geeta.enterprises.exception.NotFoundException;
 import com.geeta.enterprises.model.AuthenticatedOwner;
 import com.geeta.enterprises.repository.CustomerRepository;
 import com.geeta.enterprises.util.Maps;
@@ -27,36 +27,28 @@ public class CustomerService {
         return customers.list(owner, max);
     }
 
+    public PageResponse<Map<String, Object>> listPage(AuthenticatedOwner owner, int page, int size) {
+        return customers.page(owner, page, size);
+    }
+
     public Map<String, Object> create(AuthenticatedOwner owner, CustomerRequest request) {
         String name = Text.clean(request.name(), 120);
-        String phone = Text.clean(request.phone(), 30);
+        String phone = CustomerRepository.normalisePhone(request.phone());
         if (name.isBlank() && phone.isBlank()) {
             throw new BadRequestException("Customer name or phone is required.");
         }
-        return customers.findByPhone(owner, phone).orElseGet(() -> {
-            Map<String, Object> payload = payload(request);
-            payload.put("createdAt", Timestamp.now());
+        Map<String, Object> payload = payload(name, phone, request.gstin(), request.address());
+        payload.put("createdAt", Timestamp.now());
+        if (phone.isBlank()) {
             String id = customers.create(owner, payload);
             payload.put("id", id);
             return payload;
-        });
+        }
+        return customers.createWithReservation(owner, payload);
     }
 
     public Map<String, Object> update(AuthenticatedOwner owner, String customerId, CustomerRequest request) {
-        Map<String, Object> current = customers.list(owner, 1000).stream()
-                .filter(customer -> customerId.equals(Maps.string(customer, "id")))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException("Customer not found."));
-        String name = Text.clean(request.name() != null ? request.name() : current.get("name"), 120);
-        String phone = Text.clean(request.phone() != null ? request.phone() : current.get("phone"), 30);
-        if (name.isBlank() && phone.isBlank()) {
-            throw new BadRequestException("Customer name or phone is required.");
-        }
-        Map<String, Object> payload = payload(request);
-        payload.put("updatedAt", Timestamp.now());
-        customers.update(owner, customerId, payload);
-        current.putAll(payload);
-        return current;
+        return customers.updateWithReservation(owner, customerId, current -> resolveUpdate(current, request));
     }
 
     /**
@@ -65,28 +57,42 @@ public class CustomerService {
      */
     public String upsert(AuthenticatedOwner owner, CustomerRequest request) {
         String name = Text.clean(request.name(), 120);
-        String phone = Text.clean(request.phone(), 30);
+        String phone = CustomerRepository.normalisePhone(request.phone());
         if (name.isBlank() && phone.isBlank()) {
             return null;
         }
-        return customers.findByPhone(owner, phone).map(existing -> {
-            Map<String, Object> payload = payload(request);
-            payload.put("updatedAt", Timestamp.now());
-            customers.update(owner, Maps.string(existing, "id"), payload);
-            return Maps.string(existing, "id");
-        }).orElseGet(() -> {
-            Map<String, Object> payload = payload(request);
+        Map<String, Object> payload = payload(name, phone, request.gstin(), request.address());
+        if (phone.isBlank()) {
             payload.put("createdAt", Timestamp.now());
             return customers.create(owner, payload);
-        });
+        }
+        payload.put("updatedAt", Timestamp.now());
+        return customers.upsertWithReservation(owner, payload);
     }
 
-    private Map<String, Object> payload(CustomerRequest request) {
+    private Map<String, Object> resolveUpdate(Map<String, Object> current, CustomerRequest request) {
+        String currentName = Maps.string(current, "name");
+        String currentPhone = CustomerRepository.normalisePhone(Maps.string(current, "phone"));
+        String name = request.name() == null ? currentName : Text.clean(request.name(), 120);
+        String phone = request.phone() == null
+                ? currentPhone
+                : CustomerRepository.normalisePhone(request.phone());
+        if (name.isBlank() && phone.isBlank()) {
+            throw new BadRequestException("Customer name or phone is required.");
+        }
+        String gstin = request.gstin() == null ? Maps.string(current, "gstin") : request.gstin();
+        String address = request.address() == null ? Maps.string(current, "address") : request.address();
+        Map<String, Object> payload = payload(name, phone, gstin, address);
+        payload.put("updatedAt", Timestamp.now());
+        return payload;
+    }
+
+    private Map<String, Object> payload(String name, String phone, String gstin, String address) {
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("name", Text.clean(request.name(), 120));
-        payload.put("phone", Text.clean(request.phone(), 30));
-        payload.put("gstin", Text.clean(request.gstin(), 30));
-        payload.put("address", Text.clean(request.address(), 300));
+        payload.put("name", Text.clean(name, 120));
+        payload.put("phone", CustomerRepository.normalisePhone(phone));
+        payload.put("gstin", Text.clean(gstin, 30));
+        payload.put("address", Text.clean(address, 300));
         return payload;
     }
 }

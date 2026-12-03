@@ -36,10 +36,4 @@ ENV PORT=8080 \
 USER appuser
 EXPOSE 8080
 
-ENTRYPOINT [
-    "java",
-    "-Djava.security.egd=file:/dev/./urandom",
-    "-XX:MaxRAMPercentage=60.0",
-    "-jar",
-    "/app/app.jar"
-]
+ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-XX:MaxRAMPercentage=60.0", "-jar", "/app/app.jar"]
